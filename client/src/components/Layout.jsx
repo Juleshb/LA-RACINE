@@ -7,6 +7,7 @@ import {
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { unseenUpdateIds } from '../lib/updateSeen';
 import { useCampus } from '../context/CampusContext';
 import { useTranslation, translateAppNavItem, translateAppNavGroup } from '../context/LanguageContext';
 import { getNavForRole, getNavGroupsForRole, hasPermission, PERMISSIONS } from '../config/permissions';
@@ -66,7 +67,7 @@ function NavItem({ to, icon, label, campusId, end, badge, onNavigate }) {
       <Icon className="w-[18px] h-[18px] shrink-0" />
       <span className="flex-1">{label}</span>
       {badge > 0 && (
-        <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
+        <span className="nav-count min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
           {badge > 9 ? '9+' : badge}
         </span>
       )}
@@ -101,6 +102,7 @@ export default function Layout() {
     `laracine_nav_groups_${user?.role || 'guest'}`,
   );
   const [commUnread, setCommUnread] = useState(0);
+  const [updateBadge, setUpdateBadge] = useState(0);
   const [navOpen, setNavOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     try {
@@ -123,6 +125,7 @@ export default function Layout() {
   );
   const studentNavBadges = {
     messages: commUnread,
+    updates: updateBadge,
     hasLiveClass,
     upcomingClasses: upcomingSessions.length,
   };
@@ -137,6 +140,28 @@ export default function Layout() {
       .catch(() => {});
     return () => { cancelled = true; };
   }, [campusId, user?.id, user?.role, setCampusPermissions]);
+
+  useEffect(() => {
+    if (!campusId || !user?.id) return undefined;
+    let cancelled = false;
+    const load = () => {
+      api.getProductUpdates()
+        .then((data) => {
+          if (cancelled) return;
+          const ids = unseenUpdateIds(user.id, data?.updates || []);
+          setUpdateBadge(ids.length);
+        })
+        .catch(() => {
+          if (!cancelled) setUpdateBadge(0);
+        });
+    };
+    load();
+    window.addEventListener('laracine-updates-seen', load);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('laracine-updates-seen', load);
+    };
+  }, [campusId, user?.id]);
 
   useEffect(() => {
     if (!campusId || !hasPermission(user?.role, PERMISSIONS.COMMUNICATION, permissions)) return;
@@ -155,7 +180,11 @@ export default function Layout() {
     setNavOpen(false);
   }, [location.pathname]);
 
-  const commBadge = (to) => (to?.includes('/communication') ? commUnread : 0);
+  const navBadge = (to) => {
+    if (to?.includes('/communication')) return commUnread;
+    if (to?.includes('/updates')) return updateBadge;
+    return 0;
+  };
 
   const chooseMenu = () => {
     setNavOpen(false);
@@ -217,14 +246,14 @@ export default function Layout() {
                 isActiveGroup={activeGroupId === group.id}
               >
                 {group.items.map(({ to, icon, label }) => (
-                  <NavItem key={to} to={to} icon={icon} label={label} campusId={campusId} badge={commBadge(to)} onNavigate={chooseMenu} />
+                  <NavItem key={to} to={to} icon={icon} label={label} campusId={campusId} badge={navBadge(to)} onNavigate={chooseMenu} />
                 ))}
               </SidebarNavGroup>
             ))
           ) : (
             <div className="space-y-0.5 px-2">
               {navItems.map(({ to, icon, label }) => (
-                <NavItem key={to} to={to} icon={icon} label={label} campusId={campusId} badge={commBadge(to)} onNavigate={chooseMenu} />
+                <NavItem key={to} to={to} icon={icon} label={label} campusId={campusId} badge={navBadge(to)} onNavigate={chooseMenu} />
               ))}
             </div>
           )}

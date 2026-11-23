@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Megaphone, Send } from 'lucide-react';
 import { api } from '../lib/api';
+import { markUpdatesSeen, unseenUpdateIds } from '../lib/updateSeen';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../context/LanguageContext';
 import PageHeader from '../components/PageHeader';
@@ -44,13 +45,19 @@ export default function Updates() {
   const [sending, setSending] = useState(false);
   const [formError, setFormError] = useState('');
   const [sent, setSent] = useState(false);
+  const [freshIds, setFreshIds] = useState([]);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     api.getProductUpdates()
       .then((data) => {
-        if (!cancelled) setPayload(data || { updates: [], canSeeAll: false });
+        if (cancelled) return;
+        const next = data || { updates: [], canSeeAll: false };
+        setPayload(next);
+        const unseen = unseenUpdateIds(user?.id, next.updates || []);
+        setFreshIds(unseen);
+        markUpdatesSeen(user?.id, unseen);
       })
       .catch((err) => {
         if (!cancelled) setError(err.message);
@@ -59,7 +66,7 @@ export default function Updates() {
         if (!cancelled) setLoading(false);
       });
     return () => { cancelled = true; };
-  }, []);
+  }, [user?.id]);
 
   const updates = useMemo(() => {
     const list = payload.updates || [];
@@ -121,7 +128,14 @@ export default function Updates() {
                       <Megaphone className="w-4 h-4" />
                     </span>
                     <div>
-                      <h2 className="text-base font-bold text-gray-900">{text.title}</h2>
+                      <h2 className="text-base font-bold text-gray-900 flex flex-wrap items-center gap-2">
+                        {text.title}
+                        {freshIds.includes(item.id) && (
+                          <span className="rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                            {t('pageBody.updates.badgeNew')}
+                          </span>
+                        )}
+                      </h2>
                       <p className="text-xs font-semibold text-sky-700 mt-0.5">
                         {item.commit
                           ? t('pageBody.updates.committed', { date: formatDate(item.date, language), commit: item.commit })

@@ -77,7 +77,8 @@ export function StudentSidebarNav({ campusId, badges = {} }) {
     badge: item.to === 'communication' ? badges.messages || 0
       : item.to === 'homework' ? badges.homework || 0
         : item.to === 'online-classes' ? badges.upcomingClasses || 0
-          : 0,
+          : item.to === 'updates' ? badges.updates || 0
+            : 0,
     isLive: item.to === 'online-classes' && badges.hasLiveClass,
   }));
 

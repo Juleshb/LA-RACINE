@@ -5,6 +5,101 @@
  */
 export const PRODUCT_UPDATES = [
   {
+    id: 'updates-badge',
+    date: '2026-11-23',
+    roles: ['SECRETARY', 'HEAD_OF_STUDIES', 'HEAD_OF_DISCIPLINE', 'TEACHER', 'PARENT', 'STUDENT', 'ACCOUNTANT', 'LIBRARIAN', 'ACTIVITIES_MANAGER', 'INVENTORY_MANAGER'],
+    en: {
+      title: 'Badge for new updates',
+      summary: 'Latest updates shows a badge when there is something you have not opened.',
+      points: [
+        'The menu count is the number of new updates for your account.',
+        'Each new item is marked New until you open this page.',
+        'Opening Latest updates clears the badge.',
+      ],
+    },
+    fr: {
+      title: 'Badge pour les nouvelles mises à jour',
+      summary: 'Dernières mises à jour affiche un badge quand il y a quelque chose que vous n’avez pas encore ouvert.',
+      points: [
+        'Le nombre dans le menu est celui des mises à jour nouvelles pour votre compte.',
+        'Chaque élément nouveau est marqué Nouveau jusqu’à l’ouverture de cette page.',
+        'Ouvrir Dernières mises à jour efface le badge.',
+      ],
+    },
+  },
+  {
+    id: 'class-attendance-report',
+    date: '2026-11-23',
+    commit: 'c72a635',
+    roles: ['TEACHER', 'SECRETARY', 'HEAD_OF_STUDIES', 'HEAD_OF_DISCIPLINE'],
+    en: {
+      title: 'Class attendance report',
+      summary: 'Attendance lists every class for the chosen day, with the teacher and what was saved.',
+      points: [
+        'Each class shows present, absent, late, and excused from the saved attendance.',
+        'A class is Recorded, Partly recorded, or Not recorded.',
+        'Open a class to see its students. A teacher sees only their own classes.',
+      ],
+    },
+    fr: {
+      title: 'Rapport de présences par classe',
+      summary: 'Les présences listent chaque classe du jour choisi, avec l’enseignant et ce qui a été enregistré.',
+      points: [
+        'Chaque classe montre présents, absents, retards et excusés à partir des présences enregistrées.',
+        'Une classe est Enregistrée, En partie, ou Non enregistrée.',
+        'Ouvrez une classe pour voir ses élèves. Un enseignant ne voit que ses classes.',
+      ],
+    },
+  },
+  {
+    id: 'quiz-save',
+    date: '2026-11-23',
+    commit: 'c72a635',
+    roles: ['TEACHER', 'SECRETARY', 'HEAD_OF_STUDIES', 'HEAD_OF_DISCIPLINE'],
+    en: {
+      title: 'Saving an online quiz',
+      summary: 'A new quiz keeps every question you started, and a draft stays visible to staff.',
+      points: [
+        'Save asks for the question text and all four answers before it stores the question.',
+        'Mark the correct answer with A, B, C, or D.',
+        'A draft shows for staff until it is published. Students see it only after it is published.',
+      ],
+    },
+    fr: {
+      title: 'Enregistrer un quiz en ligne',
+      summary: 'Un nouveau quiz garde chaque question commencée, et un brouillon reste visible pour le personnel.',
+      points: [
+        'L’enregistrement demande l’énoncé et les quatre réponses avant de garder la question.',
+        'Marquez la bonne réponse avec A, B, C ou D.',
+        'Un brouillon s’affiche pour le personnel tant qu’il n’est pas publié. Les élèves le voient seulement après publication.',
+      ],
+    },
+  },
+  {
+    id: 'manager-access',
+    date: '2026-11-23',
+    commit: 'c72a635',
+    roles: ['SCHOOL_MANAGER', 'SCHOOL_ADMIN'],
+    en: {
+      title: 'School manager access',
+      summary: 'The school manager keeps full access, and the user list shows an error instead of looking empty.',
+      points: [
+        'Access cannot turn off the school manager’s rights.',
+        'Contract type can be left empty when saving a staff profile.',
+        'If the user list cannot load, the page shows the reason.',
+      ],
+    },
+    fr: {
+      title: 'Accès du directeur',
+      summary: 'Le directeur garde un accès complet, et la liste des utilisateurs affiche l’erreur au lieu de sembler vide.',
+      points: [
+        'La page Accès ne peut pas retirer les droits du directeur.',
+        'Le type de contrat peut rester vide à l’enregistrement d’un profil du personnel.',
+        'Si la liste des utilisateurs ne charge pas, la page indique la raison.',
+      ],
+    },
+  },
+  {
     id: 'staff-dossier',
     date: '2026-11-18',
     commit: '8f4462b',

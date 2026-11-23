@@ -74,7 +74,8 @@ export default function StudentSidebar({ campusId, badges = {} }) {
       to: `${home}${item.to ? `/${item.to}` : ''}`,
       badge: item.to === 'homework' ? badges.homework || 0
         : item.to === 'online-classes' ? badges.upcomingClasses || 0
-          : 0,
+          : item.to === 'updates' ? badges.updates || 0
+            : 0,
       isLive: item.to === 'online-classes' && badges.hasLiveClass,
       end: item.to === '',
     };

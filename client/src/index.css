@@ -168,7 +168,7 @@
     }
 
     .sidebar.is-collapsed .sidebar-brand p,
-    .sidebar.is-collapsed .nav-item > span,
+    .sidebar.is-collapsed .nav-item > span:not(.nav-count),
     .sidebar.is-collapsed .nav-chevron,
     .sidebar.is-collapsed .nav-group-toggle,
     .sidebar.is-collapsed .portal-install {
@@ -180,9 +180,23 @@
     }
 
     .sidebar.is-collapsed .nav-item {
+      position: relative;
       justify-content: center;
       padding-left: 0.5rem;
       padding-right: 0.5rem;
+    }
+
+    .sidebar.is-collapsed .nav-count {
+      position: absolute;
+      top: 0.2rem;
+      right: 0.35rem;
+      display: flex;
+    }
+
+    .sidebar.is-collapsed:hover:not(.is-rail-dismissed) .nav-count,
+    .sidebar.is-collapsed:focus-within:not(.is-rail-dismissed) .nav-count {
+      position: static;
+      display: flex;
     }
 
     .sidebar.is-collapsed .sidebar-footer {
