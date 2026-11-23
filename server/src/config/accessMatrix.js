@@ -134,7 +134,7 @@ export function defaultGrantMap(role) {
   const allowed = new Set(DEFAULT_GRANTS[role] || []);
   const grants = {};
   allGrantKeys().forEach((key) => {
-    grants[key] = allowed.has(key);
+    grants[key] = role === 'SCHOOL_MANAGER' ? true : allowed.has(key);
   });
   return grants;
 }

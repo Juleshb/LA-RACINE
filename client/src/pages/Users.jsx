@@ -100,6 +100,7 @@ export default function Users() {
   const [resetViewOnly, setResetViewOnly] = useState(false);
   const [form, setForm] = useState({ ...EMPTY_FORM });
   const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [photoPreview, setPhotoPreview] = useState(null);
   const [photoFile, setPhotoFile] = useState(null);
@@ -107,7 +108,12 @@ export default function Users() {
   const [photoUrls, setPhotoUrls] = useState({});
   const fileInputRef = useRef(null);
 
-  const loadUsers = () => api.getUsers(campusId).then(setUsers).catch(console.error);
+  const loadUsers = () => api.getUsers(campusId)
+    .then((rows) => {
+      setUsers(Array.isArray(rows) ? rows : []);
+      setLoadError('');
+    })
+    .catch((err) => setLoadError(err.message || 'Could not load users'));
 
   useEffect(() => {
     if (!campusId) return;
@@ -502,6 +508,10 @@ export default function Users() {
           </button>
         )}
       />
+
+      {loadError && (
+        <p className="mb-4 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</p>
+      )}
 
       <div className="users-tabs" role="tablist" aria-label={t('pages.users.title')}>
         {TABS.map(({ id, icon: Icon }) => {

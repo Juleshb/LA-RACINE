@@ -26,12 +26,13 @@ function cleanQuestions(raw) {
       answer: Number.isInteger(answer) && answer >= 0 && answer <= 3 ? answer : 0,
       note: String(item?.note || '').trim() || null,
     };
-  }).filter((item) => item.prompt);
+  }).filter((item) => item.prompt || item.options.some(Boolean) || item.note);
 }
 
 function isPlayable(questions) {
   return questions.length > 0 && questions.every((question) => (
-    question.options.length === 4
+    question.prompt
+    && question.options.length === 4
     && question.options.every(Boolean)
     && question.options[question.answer]
   ));
@@ -90,7 +91,7 @@ router.post('/', async (req, res) => {
     const quiz = readQuiz(req.body);
     if (!quiz.title) return res.status(400).json({ error: 'Title is required' });
     if (quiz.isPublished && !isPlayable(quiz.questions)) {
-      return res.status(400).json({ error: 'A published quiz needs at least one question with four answers' });
+      return res.status(400).json({ error: 'Each question needs text and four answers before the quiz can be published' });
     }
     const created = await prisma.scienceQuiz.create({
       data: {
@@ -120,7 +121,7 @@ router.put('/:id', async (req, res) => {
     const quiz = readQuiz(req.body);
     if (!quiz.title) return res.status(400).json({ error: 'Title is required' });
     if (quiz.isPublished && !isPlayable(quiz.questions)) {
-      return res.status(400).json({ error: 'A published quiz needs at least one question with four answers' });
+      return res.status(400).json({ error: 'Each question needs text and four answers before the quiz can be published' });
     }
     const [, , updated] = await prisma.$transaction([
       prisma.scienceQuizQuestion.deleteMany({ where: { quizId: existing.id } }),

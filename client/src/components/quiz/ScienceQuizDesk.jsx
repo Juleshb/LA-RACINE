@@ -88,11 +88,25 @@ export default function ScienceQuizDesk({ onClose, onChanged }) {
       setError(t('scienceQuiz.needTitle'));
       return;
     }
-    const questions = draft.questions.filter((question) => question.prompt.trim());
-    if (draft.isPublished && !questions.some((question) => question.options.every((option) => option.trim()))) {
+    const started = draft.questions
+      .map((question, index) => ({ question, number: index + 1 }))
+      .filter(({ question }) => (
+        question.prompt.trim()
+        || question.note.trim()
+        || question.options.some((option) => option.trim())
+      ));
+    const incomplete = started.find(({ question }) => (
+      !question.prompt.trim() || question.options.some((option) => !option.trim())
+    ));
+    if (incomplete) {
+      setError(t('scienceQuiz.needComplete', { count: incomplete.number }));
+      return;
+    }
+    if (draft.isPublished && !started.length) {
       setError(t('scienceQuiz.needQuestion'));
       return;
     }
+    const questions = started.map(({ question }) => question);
     setSaving(true);
     setError('');
     setMessage('');
@@ -102,7 +116,7 @@ export default function ScienceQuizDesk({ onClose, onChanged }) {
         ? await api.updateScienceQuiz(draft.id, payload)
         : await api.createScienceQuiz(payload);
       setDraft(fromRecord(saved));
-      setMessage(t('scienceQuiz.saved'));
+      setMessage(saved.isPublished ? t('scienceQuiz.saved') : t('scienceQuiz.savedDraft'));
       load();
       onChanged?.();
     } catch (err) {
@@ -187,7 +201,10 @@ export default function ScienceQuizDesk({ onClose, onChanged }) {
             {draft.questions.map((question, index) => (
               <fieldset key={index} className="quiz-q">
                 <legend>{t('scienceQuiz.question')} {index + 1}</legend>
+                <p className="quiz-q-hint">{t('scienceQuiz.questionHint')}</p>
+                <label className="label" htmlFor={`quiz-prompt-${index}`}>{t('scienceQuiz.question')}</label>
                 <textarea
+                  id={`quiz-prompt-${index}`}
                   className="input"
                   rows={2}
                   value={question.prompt}
@@ -196,21 +213,25 @@ export default function ScienceQuizDesk({ onClose, onChanged }) {
                 />
                 <div className="quiz-q-options">
                   {question.options.map((option, optionIndex) => (
-                    <label key={optionIndex} className="quiz-q-option">
-                      <input
-                        type="radio"
-                        name={`correct-${index}`}
-                        checked={question.answer === optionIndex}
-                        onChange={() => updateQuestion(index, { answer: optionIndex })}
-                        aria-label={t('scienceQuiz.correct')}
-                      />
+                    <div key={optionIndex} className="quiz-q-option">
+                      <label className={`quiz-q-mark ${question.answer === optionIndex ? 'is-on' : ''}`}>
+                        <input
+                          type="radio"
+                          name={`correct-${index}`}
+                          checked={question.answer === optionIndex}
+                          onChange={() => updateQuestion(index, { answer: optionIndex })}
+                          aria-label={t('scienceQuiz.correct')}
+                        />
+                        <span>{['A', 'B', 'C', 'D'][optionIndex]}</span>
+                      </label>
                       <input
                         className="input"
                         value={option}
                         placeholder={`${t('scienceQuiz.option')} ${optionIndex + 1}`}
+                        aria-label={`${t('scienceQuiz.option')} ${optionIndex + 1}`}
                         onChange={(event) => updateOption(index, optionIndex, event.target.value)}
                       />
-                    </label>
+                    </div>
                   ))}
                 </div>
                 <input

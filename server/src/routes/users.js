@@ -91,7 +91,7 @@ router.get('/', async (req, res) => {
         : { campusId };
     }
 
-    await backfillStaffIdentityNumbers(prisma);
+    await backfillStaffIdentityNumbers(prisma).catch(() => {});
 
     const users = await prisma.user.findMany({
       where,

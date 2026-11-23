@@ -35,7 +35,7 @@ const RULES = [
   'A right that is off is refused.',
   'The server checks the role, the campus, and the action on every request.',
   'Each campus keeps its own matrix. One campus cannot read another campus through this screen.',
-  'School Admin accounts stay outside the matrix and keep full access, so the school cannot be locked out.',
+  'School Admin and School Manager accounts keep full access, so the school cannot be locked out of users and permissions.',
   'Saving replaces the rights for that role on this campus immediately.',
 ];
 
@@ -172,7 +172,7 @@ export default function AccessControl() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
         <Stat label={t('pageBody.access.statUsers')} value={matrix?.users?.length ?? '—'} />
         <Stat label={t('pageBody.access.statActive')} value={matrix?.users?.filter((user) => user.isActive).length ?? '—'} />
-        <Stat label={t('pageBody.access.statRoles')} value="8" />
+        <Stat label={t('pageBody.access.statRoles')} value={matrix?.roles?.length || Object.keys(ROLE_LABELS).length} />
         <Stat label={t('pageBody.access.statRights')} value={activeCount} />
       </div>
 
@@ -231,7 +231,7 @@ export default function AccessControl() {
               <div className="flex flex-wrap gap-2">
                 <button type="button" className="btn-secondary text-xs" onClick={reset} disabled={saving}>{t('pageBody.access.reset')}</button>
                 <button type="button" className="btn-secondary text-xs" onClick={copy} disabled={saving}>{t('pageBody.access.copy')}</button>
-                <button type="button" className="btn-secondary text-xs" onClick={clear} disabled={saving}>{t('pageBody.access.clear')}</button>
+                <button type="button" className="btn-secondary text-xs" onClick={clear} disabled={saving || role === 'SCHOOL_MANAGER'}>{t('pageBody.access.clear')}</button>
               </div>
             </div>
             <div className="overflow-auto">
@@ -259,6 +259,7 @@ export default function AccessControl() {
                             className="w-4 h-4 accent-sky-700"
                             checked={Boolean(grants[`${moduleDef.id}:${action}`])}
                             onChange={() => toggle(moduleDef.id, action)}
+                            disabled={role === 'SCHOOL_MANAGER'}
                             aria-label={`${ACTION_LABELS[action]} ${moduleDef.label}`}
                           />
                         </td>
@@ -272,6 +273,7 @@ export default function AccessControl() {
                                 className="accent-sky-700"
                                 checked={Boolean(grants[`${moduleDef.id}:${action}`])}
                                 onChange={() => toggle(moduleDef.id, action)}
+                                disabled={role === 'SCHOOL_MANAGER'}
                               />
                               {ACTION_LABELS[action] || action}
                             </label>

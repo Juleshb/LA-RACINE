@@ -272,8 +272,8 @@ export default function StaffProfileForm({
 
       <Section icon={FileText} title={label('job')} hint={label('jobHint')}>
         <div className="staff-dossier-grid">
-          <label className="label">{label('contract')} *
-            <select className="input" required value={form.contractType || ''} onChange={set('contractType')}>
+          <label className="label">{label('contract')}
+            <select className="input" value={form.contractType || ''} onChange={set('contractType')}>
               <option value="">{label('select')}</option>
               {CONTRACT_TYPES.map((item) => (
                 <option key={item.value} value={item.value}>{language === 'fr' ? item.fr : item.en}</option>

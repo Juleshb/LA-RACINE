@@ -13020,6 +13020,12 @@
   flex-wrap: wrap;
   gap: 0.55rem;
   align-items: center;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: 0.2rem;
+  padding: 0.7rem 0 0.15rem;
+  background: #fff;
 }
 
 .quiz-manage-publish {
@@ -13047,6 +13053,12 @@
   padding: 0 0.25rem;
 }
 
+.quiz-q-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
 .quiz-q-options {
   display: flex;
   flex-direction: column;
@@ -13058,6 +13070,34 @@
   grid-template-columns: auto 1fr;
   gap: 0.45rem;
   align-items: center;
+}
+
+.quiz-q-mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #0369a1;
+  cursor: pointer;
+}
+
+.quiz-q-mark input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.quiz-q-mark.is-on {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #fff;
 }
 
 .quiz-level-grid {
@@ -13738,6 +13778,80 @@ html.dark .quiz-orb {
   font-size: 0.8rem;
   border: 1px solid #e5e7eb;
 }
+
+.att-report {
+  padding: 1rem;
+}
+
+.att-report-intro h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.att-report-intro p,
+.att-report-empty {
+  margin: 0.3rem 0 0;
+  color: #64748b;
+  font-size: 0.875rem;
+}
+
+.att-report-summary {
+  font-weight: 700;
+  color: #0369a1 !important;
+}
+
+.att-report-table {
+  margin-top: 0.85rem;
+  overflow-x: auto;
+}
+
+.att-report-row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1.4fr) minmax(8rem, 1.3fr) repeat(5, minmax(4.5rem, 0.7fr)) minmax(7.5rem, 1fr);
+  gap: 0.45rem;
+  align-items: center;
+  width: 100%;
+  min-width: 52rem;
+  padding: 0.55rem 0.65rem;
+  border: 0;
+  border-bottom: 1px solid #e5e7eb;
+  background: #fff;
+  text-align: left;
+  font-size: 0.84rem;
+  color: #0f172a;
+}
+
+.att-report-row.is-head {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.att-report-row:not(.is-head):hover,
+.att-report-row.is-on {
+  background: #f0f9ff;
+}
+
+.att-report-class {
+  font-weight: 750;
+}
+
+.att-report-state {
+  justify-self: start;
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 750;
+}
+
+.att-report-state.is-reportRecorded { background: #f0f9ff; color: #0369a1; }
+.att-report-state.is-reportPartial { background: #fffbeb; color: #b45309; }
+.att-report-state.is-reportNotRecorded,
+.att-report-state.is-reportEmpty { background: #f8fafc; color: #64748b; }
 
 .att-status.is-present,
 .att-badge.is-present { background: #f0f9ff; color: #0369a1; border-color: #7dd3fc; }

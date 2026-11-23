@@ -31,6 +31,9 @@ async function writeAudit(req, title, detail) {
 }
 
 async function grantsFor(campusId, role) {
+  if (role === 'SCHOOL_MANAGER') {
+    return { customized: false, grants: defaultGrantMap(role) };
+  }
   const rows = await prisma.rolePermission.findMany({ where: { campusId, role } });
   if (!rows.length) return { customized: false, grants: defaultGrantMap(role) };
   const grants = defaultGrantMap(role);
@@ -117,8 +120,10 @@ router.put('/matrix', async (req, res) => {
       return res.status(400).json({ error: 'Choose one of the eight staff roles' });
     }
     const grants = cleanGrants(req.body.grants);
-    if (role === 'SCHOOL_MANAGER' && !grants['administration:VIEW']) {
-      return res.status(400).json({ error: 'School Manager must keep Administration · View, so this screen stays available' });
+    if (role === 'SCHOOL_MANAGER' && Object.values(grants).some((allowed) => !allowed)) {
+      return res.status(400).json({
+        error: 'The school manager keeps full access. Choose another role to limit what that role can open.',
+      });
     }
     await replaceGrants(req.campusId, role, grants);
     const active = Object.values(grants).filter(Boolean).length;

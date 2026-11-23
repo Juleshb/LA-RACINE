@@ -431,6 +431,7 @@ export const api = {
     return request(`/attendance?${params}`);
   },
   saveAttendance: (data) => request('/attendance/bulk', { method: 'POST', body: JSON.stringify(data) }),
+  getAttendanceReport: (date) => request(`/attendance/report?date=${encodeURIComponent(date)}`),
   getAttendanceStats: () => request('/attendance/stats'),
 
   getFees: () => request('/fees'),

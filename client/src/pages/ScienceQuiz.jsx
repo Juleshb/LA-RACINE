@@ -410,22 +410,27 @@ export default function ScienceQuiz() {
               </span>
             </button>
           </div>
-          {schoolQuizzes.some((quiz) => quiz.isPublished && quiz.questionCount > 0) && (
+          {schoolQuizzes.some((quiz) => canManage || (quiz.isPublished && quiz.questionCount > 0)) && (
             <div className="quiz-school">
               <h2 className="quiz-school-title">{t('scienceQuiz.schoolQuizzes')}</h2>
               <div className="quiz-level-grid">
-                {schoolQuizzes.filter((quiz) => quiz.isPublished && quiz.questionCount > 0).map((quiz) => (
+                {schoolQuizzes.filter((quiz) => canManage || (quiz.isPublished && quiz.questionCount > 0)).map((quiz) => (
                   <button
                     key={quiz.id}
                     type="button"
-                    onClick={() => startCustom(quiz)}
+                    onClick={() => {
+                      if (quiz.questionCount > 0) startCustom(quiz);
+                    }}
                     className={`quiz-tile ${LEVEL_META[quiz.level]?.tone || LEVEL_META.easy.tone}`}
                   >
                     <span className="quiz-tile-mark">{LEVEL_META[quiz.level]?.mark || 'A'}</span>
                     <span className="quiz-tile-copy">
                       <span className="quiz-tile-name">{quiz.title}</span>
                       <span className="quiz-tile-hint">{quiz.description || t(`scienceQuiz.hints.${quiz.level}`)}</span>
-                      <span className="quiz-tile-count">{t('scienceQuiz.questionCount', { count: quiz.questionCount })}</span>
+                      <span className="quiz-tile-count">
+                        {!quiz.isPublished && `${t('scienceQuiz.draft')} · `}
+                        {t('scienceQuiz.questionCount', { count: quiz.questionCount })}
+                      </span>
                     </span>
                   </button>
                 ))}

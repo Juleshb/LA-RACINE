@@ -7,7 +7,7 @@ import {
   isKnownGrant,
 } from '../config/accessMatrix.js';
 
-const STATIC_ROLES = new Set(['PARENT', 'STUDENT', 'SCHOOL_ADMIN']);
+const STATIC_ROLES = new Set(['PARENT', 'STUDENT', 'SCHOOL_ADMIN', 'SCHOOL_MANAGER']);
 const cache = new Map();
 
 function cacheKey(campusId, role) {

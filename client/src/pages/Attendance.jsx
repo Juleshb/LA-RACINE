@@ -60,6 +60,7 @@ export default function Attendance() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [messageSuccess, setMessageSuccess] = useState(false);
+  const [classReport, setClassReport] = useState([]);
 
   useEffect(() => {
     if (isParent) {
@@ -91,6 +92,15 @@ export default function Attendance() {
     }).catch(console.error);
   }, [date, classId, isParent, isStudent, selectedChildId, children]);
 
+  const loadClassReport = useCallback(() => {
+    if (isFamily) return;
+    api.getAttendanceReport(date)
+      .then((data) => setClassReport(Array.isArray(data.classes) ? data.classes : []))
+      .catch(() => setClassReport([]));
+  }, [date, isFamily]);
+
+  useEffect(() => { loadClassReport(); }, [loadClassReport]);
+
   const setStatus = (studentId, status) => {
     setRecords((prev) => ({ ...prev, [studentId]: status }));
   };
@@ -107,6 +117,7 @@ export default function Attendance() {
       const result = await api.saveAttendance(payload);
       setMessageSuccess(true);
       setMessage(t('pageBody.attendance.savedMessage', { count: result.saved }));
+      loadClassReport();
     } catch (err) {
       setMessageSuccess(false);
       setMessage(err.message);
@@ -312,6 +323,63 @@ export default function Attendance() {
               className="att-search"
             />
           </div>
+
+          {!isFamily && (
+            <section className="card att-report">
+              <div className="att-report-intro">
+                <h2>{t('pageBody.attendance.reportTitle')}</h2>
+                <p>{t('pageBody.attendance.reportHint')}</p>
+                <p className="att-report-summary">
+                  {t('pageBody.attendance.reportSummary', {
+                    marked: classReport.filter((row) => row.recorded || row.partial).length,
+                    total: classReport.length,
+                  })}
+                </p>
+              </div>
+              {classReport.length === 0 ? (
+                <p className="att-report-empty">{t('pageBody.attendance.reportNone')}</p>
+              ) : (
+                <div className="att-report-table">
+                  <div className="att-report-row is-head">
+                    <span>{t('ui.class')}</span>
+                    <span>{t('pageBody.attendance.reportTeacher')}</span>
+                    <span>{t('pageBody.attendance.reportStudents')}</span>
+                    <span>{t('ui.present')}</span>
+                    <span>{t('ui.absent')}</span>
+                    <span>{t('ui.late')}</span>
+                    <span>{t('ui.excused')}</span>
+                    <span>{t('ui.status')}</span>
+                  </div>
+                  {classReport.map((row) => {
+                    const statusKey = row.students === 0
+                      ? 'reportEmpty'
+                      : row.recorded
+                        ? 'reportRecorded'
+                        : row.partial
+                          ? 'reportPartial'
+                          : 'reportNotRecorded';
+                    return (
+                      <button
+                        key={row.id}
+                        type="button"
+                        className={`att-report-row ${classId === row.id ? 'is-on' : ''}`}
+                        onClick={() => setClassId((current) => (current === row.id ? '' : row.id))}
+                      >
+                        <span className="att-report-class">{row.name}</span>
+                        <span>{row.teacherName || '—'}</span>
+                        <span>{row.students}</span>
+                        <span>{row.present}</span>
+                        <span>{row.absent}</span>
+                        <span>{row.late}</span>
+                        <span>{row.excused}</span>
+                        <span className={`att-report-state is-${statusKey}`}>{t(`pageBody.attendance.${statusKey}`)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          )}
 
           <div className="att-stats">
             {statusOptions.map((status) => (
