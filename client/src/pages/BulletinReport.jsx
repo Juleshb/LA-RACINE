@@ -18,6 +18,7 @@ import { downloadClassProclamation, downloadProclamationPdf } from '../lib/procl
 import { usesCompetenceBulletin } from '../lib/grades';
 import StudentSelect from '../components/StudentSelect';
 import { studentFullName } from '../lib/studentName';
+import { NURSERY_BULLETIN_COMMENTS } from '../lib/nurseryComments';
 
 const PRIMARY_BULLETIN_TERM_OPTIONS = [
   { value: 'Trimestre 1', label: '1er Trimestre' },
@@ -54,6 +55,8 @@ export default function BulletinReport() {
   const [proclamationPdf, setProclamationPdf] = useState(false);
   const proclamationSheetRef = useRef(null);
   const [error, setError] = useState('');
+  const [commentSaving, setCommentSaving] = useState(false);
+  const [commentNote, setCommentNote] = useState('');
   const proclamationRef = useRef(null);
 
   const studentIndex = useMemo(
@@ -131,6 +134,34 @@ export default function BulletinReport() {
     : classes.find((c) => c.id === classId);
   const isCompetenceClass = usesCompetenceBulletin(selectedClass?.grade);
   const isCompetenceReport = report?.mode === 'COMPETENCE';
+
+  useEffect(() => {
+    setCommentNote('');
+  }, [classId, studentId, term]);
+
+  const saveNurseryComment = async (event) => {
+    const value = event.target.value;
+    const commentIndex = value ? Number(value) : null;
+    setCommentSaving(true);
+    setCommentNote('');
+    setError('');
+    try {
+      const saved = await api.saveNurseryBulletinComment({
+        classId,
+        studentId,
+        term,
+        commentIndex,
+      });
+      setReport((current) => (
+        current ? { ...current, comment: saved.comment, commentIndex: saved.commentIndex } : current
+      ));
+      setCommentNote(t('pages.bulletin.commentSaved'));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setCommentSaving(false);
+    }
+  };
 
   useEffect(() => {
     if (!classId || !studentId) {
@@ -442,6 +473,27 @@ export default function BulletinReport() {
           <p className="text-xs text-gray-400 mt-3">
             {t('pages.bulletin.bulletinFormatHint', { className: selectedClass.name })}
           </p>
+        )}
+        {isCompetenceClass && !isFamily && studentId && (
+          <div className="mt-4 max-w-4xl">
+            <label className="label" htmlFor="nursery-bulletin-comment">
+              {t('pages.bulletin.nurseryComment')}
+            </label>
+            <select
+              id="nursery-bulletin-comment"
+              className="input"
+              value={report?.commentIndex ? String(report.commentIndex) : ''}
+              disabled={commentSaving || loading || !report}
+              onChange={saveNurseryComment}
+            >
+              <option value="">{t('pages.bulletin.nurseryCommentEmpty')}</option>
+              {NURSERY_BULLETIN_COMMENTS.map((text, index) => (
+                <option key={index + 1} value={index + 1}>{index + 1}. {text}</option>
+              ))}
+            </select>
+            <p className="text-xs text-gray-400 mt-2">{t('pages.bulletin.nurseryCommentHint')}</p>
+            {commentNote && <p className="text-xs text-brand-700 mt-1">{commentNote}</p>}
+          </div>
         )}
         {!isFamily && (
           <div className="mt-4 flex flex-wrap items-center gap-3">

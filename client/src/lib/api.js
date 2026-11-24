@@ -400,6 +400,8 @@ export const api = {
   },
   saveCompetenceMarks: (data) =>
     request('/marks/competence/bulk', { method: 'PUT', body: JSON.stringify(data) }),
+  saveNurseryBulletinComment: (data) =>
+    request('/marks/nursery-comment', { method: 'PUT', body: JSON.stringify(data) }),
   getBulletinReport: (classId, studentId, term, periodScope) => {
     const params = new URLSearchParams({ classId, studentId });
     if (term) params.set('term', term);

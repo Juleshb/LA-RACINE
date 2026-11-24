@@ -32,6 +32,7 @@ import {
   NURSERY_GRADE_LABELS,
 } from '../lib/nurseryGrade.js';
 import { groupCompetenceSubjects, ensureNurseryCurriculum } from '../lib/curriculum.js';
+import { nurseryCommentText } from '../config/nurseryComments.js';
 
 const router = Router();
 
@@ -925,6 +926,23 @@ router.get('/competence', async (req, res) => {
       letterByKey.set(`${m.subjectId}:${m.studentId}`, scoreToLetter(m.score));
     }
 
+    const savedComments = req.academicYearId && students.length
+      ? await prisma.nurseryBulletinComment.findMany({
+        where: {
+          classId,
+          academicYearId: req.academicYearId,
+          term: termValue,
+          studentId: { in: students.map((st) => st.id) },
+        },
+        select: { studentId: true, commentIndex: true },
+      })
+      : [];
+    const commentByStudent = new Map(savedComments.map((row) => [row.studentId, row.commentIndex]));
+    const studentsWithComments = students.map((st) => ({
+      ...st,
+      commentIndex: commentByStudent.get(st.id) || null,
+    }));
+
     const domains = groupCompetenceSubjects(competenceSubjects)
       .map((domain) => ({
         category: domain.category,
@@ -953,7 +971,7 @@ router.get('/competence', async (req, res) => {
       terms: NURSERY_TERMS,
       letters: NURSERY_LETTER_GRADES,
       gradeLabels: NURSERY_GRADE_LABELS,
-      students,
+      students: studentsWithComments,
       domains,
       skillCount: competenceSubjects.length,
     });
@@ -1072,6 +1090,92 @@ router.put('/competence/bulk', async (req, res) => {
     }
 
     res.json({ message: 'Competence grades saved', saved, cleared, term });
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message });
+  }
+});
+
+router.put('/nursery-comment', async (req, res) => {
+  try {
+    if (['PARENT', 'STUDENT'].includes(req.user.role)) {
+      return res.status(403).json({ error: 'You cannot edit the bulletin comment' });
+    }
+    const { classId, studentId, term } = req.body || {};
+    const rawIndex = req.body?.commentIndex;
+    const commentIndex = rawIndex == null || rawIndex === '' ? null : Number(rawIndex);
+    if (!classId || !studentId) {
+      return res.status(400).json({ error: 'classId and studentId are required' });
+    }
+    if (!req.academicYearId) {
+      return res.status(400).json({ error: 'Academic year is required' });
+    }
+    if (!NURSERY_TERMS.includes(term)) {
+      return res.status(400).json({ error: 'Invalid nursery term' });
+    }
+    if (commentIndex != null && !nurseryCommentText(commentIndex)) {
+      return res.status(400).json({ error: 'Choose one of the 11 comments' });
+    }
+
+    await resolveClassIdFilter(req, classId);
+    const scope = await classScopeWhere(req);
+    const cls = await prisma.class.findFirst({
+      where: { ...scope, id: classId },
+      select: { id: true, grade: true },
+    });
+    if (!cls) return res.status(404).json({ error: 'Class not found' });
+    if (!usesCompetenceBulletin(cls.grade)) {
+      return res.status(400).json({ error: 'This class does not use the nursery bulletin' });
+    }
+
+    if (req.user.role === 'TEACHER') {
+      const teacherId = await resolveTeacherId(req);
+      const assigned = await prisma.subject.findFirst({
+        where: { classId, campusId: req.campusId, teacherId },
+        select: { id: true },
+      });
+      if (!assigned) return res.status(403).json({ error: 'You are not assigned to this class' });
+    }
+
+    const student = await prisma.student.findFirst({
+      where: {
+        id: studentId,
+        classId,
+        campusId: req.campusId,
+        academicYearId: req.academicYearId,
+      },
+      select: { id: true },
+    });
+    if (!student) return res.status(404).json({ error: 'Student not found in this class' });
+
+    const where = {
+      studentId_academicYearId_term: {
+        studentId,
+        academicYearId: req.academicYearId,
+        term,
+      },
+    };
+    if (commentIndex == null) {
+      await prisma.nurseryBulletinComment.deleteMany({
+        where: { studentId, academicYearId: req.academicYearId, term },
+      });
+    } else {
+      await prisma.nurseryBulletinComment.upsert({
+        where,
+        create: {
+          studentId,
+          classId,
+          academicYearId: req.academicYearId,
+          term,
+          commentIndex,
+        },
+        update: { classId, commentIndex },
+      });
+    }
+
+    res.json({
+      commentIndex,
+      comment: nurseryCommentText(commentIndex),
+    });
   } catch (error) {
     res.status(error.status || 500).json({ error: error.message });
   }

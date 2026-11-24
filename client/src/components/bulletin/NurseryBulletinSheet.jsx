@@ -201,7 +201,11 @@ export default function NurseryBulletinSheet({ report, id = 'nursery-bulletin-sh
 
           <div className="nursery-bulletin-comment">
             <span>Commentaire de l&apos;enseignante :</span>
-            <div className="nursery-comment-lines" />
+            {report.comment ? (
+              <p className="nursery-comment-text">{report.comment}</p>
+            ) : (
+              <div className="nursery-comment-lines" />
+            )}
           </div>
 
           <div className="nursery-bulletin-signatures">

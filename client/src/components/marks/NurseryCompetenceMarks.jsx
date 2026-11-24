@@ -13,6 +13,7 @@ import {
 import Modal from '../form/Modal';
 import { api } from '../../lib/api';
 import { studentFullName } from '../../lib/studentName';
+import { NURSERY_BULLETIN_COMMENTS } from '../../lib/nurseryComments';
 
 const AUTO_SAVE_DELAY_MS = 1200;
 const DEFAULT_LETTERS = ['A', 'B', 'C', 'D'];
@@ -74,6 +75,8 @@ export default function NurseryCompetenceMarks({
 }) {
   const [data, setData] = useState(null);
   const [records, setRecords] = useState({});
+  const [comments, setComments] = useState({});
+  const [commentSaving, setCommentSaving] = useState(false);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState('idle');
@@ -114,6 +117,11 @@ export default function NurseryCompetenceMarks({
         }
       }
       setRecords(next);
+      const nextComments = {};
+      for (const student of result.students || []) {
+        if (student.commentIndex) nextComments[student.id] = student.commentIndex;
+      }
+      setComments(nextComments);
       lastSavedRef.current = JSON.stringify(next);
       hydratedRef.current = true;
       setAutoSaveStatus('idle');
@@ -379,6 +387,45 @@ export default function NurseryCompetenceMarks({
                 ))}
               </select>
             </label>
+            {studentFilter && (
+              <label className="pm-create-field">
+                <span className="pm-create-label">{t('pages.bulletin.nurseryComment')}</span>
+                <select
+                  className="pm-create-input"
+                  value={comments[studentFilter] ? String(comments[studentFilter]) : ''}
+                  disabled={commentSaving}
+                  onChange={async (event) => {
+                    const commentIndex = event.target.value ? Number(event.target.value) : null;
+                    setCommentSaving(true);
+                    setError('');
+                    try {
+                      const saved = await api.saveNurseryBulletinComment({
+                        classId,
+                        studentId: studentFilter,
+                        term,
+                        commentIndex,
+                      });
+                      setComments((prev) => {
+                        const next = { ...prev };
+                        if (saved.commentIndex) next[studentFilter] = saved.commentIndex;
+                        else delete next[studentFilter];
+                        return next;
+                      });
+                      setMessage(t('pages.bulletin.commentSaved'));
+                    } catch (err) {
+                      setError(err.message);
+                    } finally {
+                      setCommentSaving(false);
+                    }
+                  }}
+                >
+                  <option value="">{t('pages.bulletin.nurseryCommentEmpty')}</option>
+                  {NURSERY_BULLETIN_COMMENTS.map((text, index) => (
+                    <option key={index + 1} value={index + 1}>{index + 1}. {text}</option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label className="pm-create-field">
               <span className="pm-create-label">{t('ui.search')}</span>
               <div className="nc-search">

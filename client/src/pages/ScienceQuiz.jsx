@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import StudentPageHeader from '../components/student/StudentPageHeader';
-import AppIcon from '../components/icons/AppIcon';
+import { Link, useParams } from 'react-router-dom';
 import ScienceQuizDesk from '../components/quiz/ScienceQuizDesk';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
@@ -82,6 +80,7 @@ const LEVEL_META = {
 };
 
 const ANSWER_MARKS = ['A', 'B', 'C', 'D'];
+const TIMER_RING = 2 * Math.PI * 48;
 
 const TIME_CHOICES = [0, 30, 60, 120];
 const CORRECT_PAUSE_MS = 2800;
@@ -231,6 +230,15 @@ export default function ScienceQuiz() {
     });
   };
 
+  const replayQuestion = () => {
+    if (!question || revealed || !voiceOn) return;
+    const prompt = quizText(question.prompt, language);
+    const choices = question.options
+      .map((option, optionIndex) => `${ANSWER_MARKS[optionIndex]}. ${quizText(option, language)}`)
+      .join('. ');
+    speakLine(`${prompt}. ${choices}`);
+  };
+
   const speakLine = (text) => {
     if (!voiceOnRef.current || !speechReady || !text) return;
     const line = String(text).replace(/[.!?…]/g, ',').replace(/\s+/g, ' ').trim();
@@ -325,17 +333,20 @@ export default function ScienceQuiz() {
     if (!level || finished) stopSpeaking();
   }, [level, finished]);
 
+  const ringOffset = limitSeconds && secondsLeft !== null
+    ? TIMER_RING * (1 - secondsLeft / limitSeconds)
+    : 0;
+  const percent = questions.length ? Math.round((score / questions.length) * 100) : 0;
+
   return (
-    <div className={`student-page quiz-arena quiz-arena-${level || 'pick'}`}>
-      <span className="quiz-orb quiz-orb-a" aria-hidden />
-      <span className="quiz-orb quiz-orb-b" aria-hidden />
-      <span className="quiz-orb quiz-orb-c" aria-hidden />
-      <StudentPageHeader
-        icon="flask"
-        title={t('scienceQuiz.title')}
-        subtitle={t('scienceQuiz.subtitle')}
-        backTo={level ? undefined : `/campus/${campusId}`}
-      />
+    <div className="lq-page">
+      <header className="lq-head">
+        <div className="lq-brand">
+          <img className="lq-logo" src="/logo.png" alt="" />
+          <span>LA RACINE QUIZ</span>
+        </div>
+        <span className="lq-tag">DISCIPLINE • INTELLIGENCE • INNOVATION</span>
+      </header>
 
       {managing && canManage && (
         <ScienceQuizDesk
@@ -345,213 +356,169 @@ export default function ScienceQuiz() {
       )}
 
       {!level && !managing && (
-        <div className="quiz-pick">
-          {playError && <p className="quiz-manage-note is-bad">{playError}</p>}
-          {canManage && (
-            <div className="quiz-manage-launch">
-              <button type="button" className="btn-primary" onClick={() => { playClick(); setManaging(true); }}>
-                {t('scienceQuiz.manageQuizzes')}
-              </button>
+        <section className="lq-screen">
+          <div className="lq-screen-top">
+            <h1>{t('scienceQuiz.title')}</h1>
+            <div className="lq-tools">
+              <Link className="lq-ghost" to={`/campus/${campusId}`}>{t('common.backHome')}</Link>
+              {canManage && (
+                <button type="button" className="lq-ghost" onClick={() => { playClick(); setManaging(true); }}>
+                  {t('scienceQuiz.manageQuizzes')}
+                </button>
+              )}
             </div>
-          )}
-          <div className="quiz-time-bar">
-            <p className="quiz-kicker">{t('scienceQuiz.timeEach')}</p>
-            <div className="quiz-time-choices">
+          </div>
+          <p className="lq-lead">{t('scienceQuiz.subtitle')}</p>
+          {playError && <p className="quiz-manage-note is-bad">{playError}</p>}
+          <div className="lq-tpanel">
+            <div className="lq-tlabel">{t('scienceQuiz.timeEach')}</div>
+            <div className="lq-pills">
               {TIME_CHOICES.map((seconds) => (
                 <button
                   key={seconds}
                   type="button"
-                  onClick={() => {
-                    playClick();
-                    setSecondsEach(seconds);
-                  }}
-                  className={`quiz-chip ${secondsEach === seconds ? 'is-on' : ''}`}
+                  className={`lq-pill ${secondsEach === seconds ? 'is-on' : ''}`}
+                  onClick={() => { playClick(); setSecondsEach(seconds); }}
                 >
                   {timeChoiceLabel(seconds, t)}
                 </button>
               ))}
             </div>
-            {secondsEach > 0 && (
-              <p className="quiz-time-hint">{t('scienceQuiz.timeHint')}</p>
-            )}
+            <p>{t('scienceQuiz.timeHint')}</p>
           </div>
-          <div className="quiz-level-grid">
-            {SCIENCE_LEVELS.map((key, tileIndex) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => start(key)}
-                className={`quiz-tile ${LEVEL_META[key].tone}`}
-                style={{ animationDelay: `${tileIndex * 70}ms` }}
-              >
-                <span className="quiz-tile-mark">{LEVEL_META[key].mark}</span>
-                <span className="quiz-tile-copy">
-                  <span className="quiz-tile-name">{t(`scienceQuiz.levels.${key}`)}</span>
-                  <span className="quiz-tile-hint">{t(`scienceQuiz.hints.${key}`)}</span>
-                  <span className="quiz-tile-count">
-                    {t('scienceQuiz.questionCount', { count: questionsForLevel(key).length })}
-                  </span>
+          <div className="lq-levels">
+            {SCIENCE_LEVELS.map((key) => (
+              <button key={key} type="button" onClick={() => start(key)} className={`lq-lvl ${key === 'hard' || key === 'impossible' ? 'is-navy' : ''}`}>
+                <span className="lq-lic">{LEVEL_META[key].mark}</span>
+                <span className="lq-ltx">
+                  <b>{t(`scienceQuiz.levels.${key}`)}</b>
+                  <span>{t(`scienceQuiz.hints.${key}`)}</span>
+                  <small>{t('scienceQuiz.questionCount', { count: questionsForLevel(key).length })}</small>
                 </span>
               </button>
             ))}
-            <button
-              type="button"
-              onClick={() => start('all')}
-              className={`quiz-tile quiz-tile-wide ${LEVEL_META.all.tone}`}
-              style={{ animationDelay: '280ms' }}
-            >
-              <span className="quiz-tile-mark">{LEVEL_META.all.mark}</span>
-              <span className="quiz-tile-copy">
-                <span className="quiz-tile-name">{t('scienceQuiz.levels.all')}</span>
-                <span className="quiz-tile-hint">{t('scienceQuiz.hints.all')}</span>
-                <span className="quiz-tile-count">
-                  {t('scienceQuiz.questionCount', { count: questionsForLevel('all').length })}
-                </span>
+            <button type="button" onClick={() => start('all')} className="lq-lvl is-wide">
+              <span className="lq-lic">{LEVEL_META.all.mark}</span>
+              <span className="lq-ltx">
+                <b>{t('scienceQuiz.levels.all')}</b>
+                <span>{t('scienceQuiz.hints.all')}</span>
+                <small>{t('scienceQuiz.questionCount', { count: questionsForLevel('all').length })}</small>
               </span>
             </button>
           </div>
           {schoolQuizzes.some((quiz) => canManage || (quiz.isPublished && quiz.questionCount > 0)) && (
-            <div className="quiz-school">
-              <h2 className="quiz-school-title">{t('scienceQuiz.schoolQuizzes')}</h2>
-              <div className="quiz-level-grid">
+            <div className="lq-school">
+              <div className="lq-tlabel">{t('scienceQuiz.schoolQuizzes')}</div>
+              <div className="lq-levels">
                 {schoolQuizzes.filter((quiz) => canManage || (quiz.isPublished && quiz.questionCount > 0)).map((quiz) => (
                   <button
                     key={quiz.id}
                     type="button"
+                    className="lq-lvl"
                     onClick={() => {
                       if (quiz.questionCount > 0) startCustom(quiz);
                     }}
-                    className={`quiz-tile ${LEVEL_META[quiz.level]?.tone || LEVEL_META.easy.tone}`}
                   >
-                    <span className="quiz-tile-mark">{LEVEL_META[quiz.level]?.mark || 'A'}</span>
-                    <span className="quiz-tile-copy">
-                      <span className="quiz-tile-name">{quiz.title}</span>
-                      <span className="quiz-tile-hint">{quiz.description || t(`scienceQuiz.hints.${quiz.level}`)}</span>
-                      <span className="quiz-tile-count">
+                    <span className="lq-lic">{LEVEL_META[quiz.level]?.mark || 'A'}</span>
+                    <span className="lq-ltx">
+                      <b>{quiz.title}</b>
+                      <span>{quiz.description || t(`scienceQuiz.hints.${quiz.level}`)}</span>
+                      <small>
                         {!quiz.isPublished && `${t('scienceQuiz.draft')} · `}
                         {t('scienceQuiz.questionCount', { count: quiz.questionCount })}
-                      </span>
+                      </small>
                     </span>
                   </button>
                 ))}
               </div>
             </div>
           )}
-        </div>
+        </section>
       )}
 
       {level && finished && (
-        <section className="quiz-score">
-          <span className="quiz-confetti" aria-hidden>
-            {Array.from({ length: 14 }, (_, piece) => (
-              <i key={piece} style={{ '--i': piece }} />
-            ))}
-          </span>
-          <AppIcon name="trophy" className="quiz-trophy" />
-          <p className="quiz-score-points">{score}</p>
-          <h2 className="quiz-score-title">
-            {t('scienceQuiz.scoreTitle', { score, total: questions.length })}
-          </h2>
-          <p className="quiz-score-note">
-            {t(`scienceQuiz.results.${scoreTone(score, questions.length)}`)}
-          </p>
-          <div className="quiz-score-actions">
-            <button type="button" className="quiz-next" onClick={playAgain}>
-              {t('scienceQuiz.playAgain')}
-            </button>
-            <button type="button" className="quiz-ghost" onClick={leaveToMenu}>
-              {t('scienceQuiz.chooseLevel')}
-            </button>
+        <section className="lq-screen">
+          <h1>{t('scienceQuiz.seeScore')}</h1>
+          <div className="lq-card">
+            <p className="lq-who">{customQuiz?.title || t(`scienceQuiz.levels.${level}`)}</p>
+            <p className="lq-pct">{percent}%</p>
+            <p className="lq-scoreline">{t('scienceQuiz.scoreTitle', { score, total: questions.length })}</p>
+            <div className="lq-stats">
+              <div className="lq-stat"><b>{score}</b><span>{t('scienceQuiz.correct')}</span></div>
+              <div className="lq-stat"><b>{Math.max(questions.length - score, 0)}</b><span>{t('scienceQuiz.notQuite')}</span></div>
+              <div className="lq-stat"><b>{questions.length}</b><span>{t('scienceQuiz.question')}</span></div>
+            </div>
+            <p className="lq-note">{t(`scienceQuiz.results.${scoreTone(score, questions.length)}`)}</p>
+            <div className="lq-actions">
+              <button type="button" className="lq-primary" onClick={playAgain}>{t('scienceQuiz.playAgain')}</button>
+              <button type="button" className="lq-primary lq-primary-ghost" onClick={leaveToMenu}>{t('scienceQuiz.chooseLevel')}</button>
+            </div>
           </div>
         </section>
       )}
 
       {level && !finished && question && (
-        <section key={question.id} className={`quiz-board quiz-board-${question.level}`}>
-          <div className="quiz-board-top">
-            <span className={`quiz-level-pill quiz-tile-${question.level === 'impossible' ? 'challenge' : question.level}`}>
+        <section key={question.id} className="lq-screen">
+          <div className="lq-top">
+            <span className="lq-qnum">
               {customQuiz?.title || t(`scienceQuiz.levels.${question.level}`)}
+              {' · '}
+              {t('scienceQuiz.progress', { current: index + 1, total: questions.length })}
             </span>
-            <button type="button" className="quiz-ghost" onClick={leaveToMenu}>
-              {t('scienceQuiz.chooseLevel')}
-            </button>
+            <div className="lq-tools">
+              {speechReady && (
+                <button type="button" className="lq-ghost" onClick={replayQuestion} disabled={!voiceOn || revealed}>
+                  {t('scienceQuiz.replay')}
+                </button>
+              )}
+              {speechReady && (
+                <button type="button" className="lq-ghost" onClick={toggleVoice} aria-pressed={voiceOn}>
+                  {t('scienceQuiz.voice')}
+                </button>
+              )}
+              <button type="button" className="lq-ghost" onClick={leaveToMenu}>{t('scienceQuiz.chooseLevel')}</button>
+            </div>
           </div>
-          <div className="quiz-progress" aria-hidden>
-            <span style={{ width: `${progress}%` }} />
+          <div className="lq-bar" aria-hidden><i style={{ width: `${progress}%` }} /></div>
+          <div className="lq-stage">
+            <div className="lq-question" aria-live="polite">{quizText(question.prompt, language)}</div>
+            <div
+              className={`lq-timer ${secondsLeft === null ? 'is-wait' : ''} ${secondsLeft !== null && secondsLeft <= 10 ? 'is-low' : ''}`}
+              aria-label={secondsLeft === null ? t('scienceQuiz.timeOff') : t('scienceQuiz.timeLeft', { time: formatClock(secondsLeft) })}
+            >
+              <svg width="110" height="110" viewBox="0 0 110 110" aria-hidden>
+                <circle className="lq-ring-bg" cx="55" cy="55" r="48" />
+                <circle className="lq-ring" cx="55" cy="55" r="48" strokeDasharray={TIMER_RING} strokeDashoffset={ringOffset} />
+              </svg>
+              <b>{secondsLeft === null ? '–' : secondsLeft}</b>
+            </div>
           </div>
-          <div className="quiz-board-meta">
-            <p>{t('scienceQuiz.progress', { current: index + 1, total: questions.length })}</p>
-            {speechReady && (
-              <button
-                type="button"
-                className={`quiz-ghost ${voiceOn ? 'is-on' : ''}`}
-                onClick={toggleVoice}
-                aria-pressed={voiceOn}
-                title={voiceOn ? t('scienceQuiz.voiceOn') : t('scienceQuiz.voiceOff')}
-              >
-                <AppIcon name={voiceOn ? 'volume' : 'volumeOff'} className="w-4 h-4" />
-                {t('scienceQuiz.voice')}
-              </button>
-            )}
-            {secondsLeft !== null && (
-              <p className={`quiz-timer ${secondsLeft <= 10 ? 'is-hot' : ''}`} aria-live="polite">
-                {t('scienceQuiz.timeLeft', { time: formatClock(secondsLeft) })}
-              </p>
-            )}
-          </div>
-          <h2 className="quiz-prompt">{quizText(question.prompt, language)}</h2>
-          <div className="quiz-answers">
+          <div className="lq-choices">
             {question.options.map((option, optionIndex) => {
               const isAnswer = optionIndex === question.answer;
               const isPick = optionIndex === picked;
-              const state = !revealed
-                ? ''
-                : isAnswer
-                  ? 'is-correct'
-                  : isPick
-                    ? 'is-wrong'
-                    : 'is-dim';
+              const state = !revealed ? '' : isAnswer ? 'is-ok' : isPick ? 'is-bad' : '';
               return (
                 <button
                   key={optionIndex}
                   type="button"
                   disabled={revealed}
                   onClick={() => choose(optionIndex)}
-                  className={`quiz-answer quiz-answer-${optionIndex} ${state}`}
-                  style={{ animationDelay: `${80 + optionIndex * 60}ms` }}
+                  className={`lq-choice ${state} ${revealed && isPick ? 'is-picked' : ''}`}
                 >
-                  <span className="quiz-answer-mark">{ANSWER_MARKS[optionIndex]}</span>
+                  <span className="lq-letter">{ANSWER_MARKS[optionIndex]}</span>
                   <span>{quizText(option, language)}</span>
                 </button>
               );
             })}
           </div>
           {revealed && (
-            <div className={`quiz-feedback ${correctPick ? 'is-correct' : 'is-wrong'}`}>
-              {correctPick && (
-                <span className="quiz-confetti quiz-confetti-burst" aria-hidden>
-                  {Array.from({ length: 10 }, (_, piece) => (
-                    <i key={piece} style={{ '--i': piece }} />
-                  ))}
-                </span>
-              )}
-              {correctPick && <span className="quiz-plus">+1</span>}
-              <p className="quiz-congrats">
-                {correctPick ? t('scienceQuiz.congrats') : t('scienceQuiz.notQuite')}
-              </p>
+            <div className={`lq-feedback ${correctPick ? 'is-ok' : 'is-bad'}`}>
+              <p>{correctPick ? t('scienceQuiz.congrats') : t('scienceQuiz.notQuite')}</p>
               {!correctPick && (
-                <p className="quiz-right-answer">
-                  {t('scienceQuiz.theAnswer', {
-                    answer: quizText(question.options[question.answer], language),
-                  })}
-                </p>
+                <p>{t('scienceQuiz.theAnswer', { answer: quizText(question.options[question.answer], language) })}</p>
               )}
-              {question.note && (
-                <p className="quiz-note">{quizText(question.note, language)}</p>
-              )}
-              <button type="button" className="quiz-next" onClick={() => { playClick(); next(); }}>
-                {index + 1 >= questions.length ? t('scienceQuiz.seeScore') : t('scienceQuiz.next')}
-              </button>
+              {question.note && <p>{quizText(question.note, language)}</p>}
             </div>
           )}
         </section>

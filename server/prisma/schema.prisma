@@ -86,6 +86,7 @@ model AcademicYear {
   onlineClassSessions OnlineClassSession[]
   midtermWindows MidtermWindow[]
   feeStructures  FeeStructure[]
+  nurseryBulletinComments NurseryBulletinComment[]
   /// Frais de confirmation for returning students in this year (RWF).
   confirmationFeeAmount   Float?
   confirmationFeeDueDate  DateTime?
@@ -482,6 +483,7 @@ model Class {
   onlineClassSessions OnlineClassSession[]
   communicationBroadcasts CommunicationBroadcast[]
   feeStructures  FeeStructure[]
+  nurseryBulletinComments NurseryBulletinComment[]
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 
@@ -514,6 +516,7 @@ model Student {
   attendance     Attendance[]
   feePayments    FeePayment[]
   marks          Mark[]
+  nurseryBulletinComments NurseryBulletinComment[]
   midtermResults MidtermResult[]
   midtermStandings MidtermStanding[]
   documents      StudentDocument[]
@@ -662,6 +665,24 @@ model Mark {
   updatedAt  DateTime @updatedAt
 
   @@unique([studentId, subjectId, term, assessment, catNumber])
+}
+
+/// One teacher comment chosen for a nursery bulletin (term or full year).
+model NurseryBulletinComment {
+  id             String       @id @default(uuid())
+  studentId      String
+  student        Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  classId        String
+  class          Class        @relation(fields: [classId], references: [id], onDelete: Cascade)
+  academicYearId String
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  term           String
+  commentIndex   Int
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([studentId, academicYearId, term])
+  @@index([classId, academicYearId, term])
 }
 
 /// Primary-only midterm cutoff managed by school managers/admins

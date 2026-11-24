@@ -12,6 +12,7 @@ import {
 } from './nurseryGrade.js';
 import { usesCompetenceBulletin } from '../config/grades.js';
 import { resolveDirectorName } from './schoolDirector.js';
+import { nurseryCommentText } from '../config/nurseryComments.js';
 
 async function buildMeta(db, { campusId, academicYearId, classTeacher, issuedAt }) {
   if (!campusId) return { meta: null, academicYearName: '' };
@@ -145,6 +146,20 @@ export async function buildNurseryBulletinReport(db, {
     issuedAt,
   });
 
+  const savedComment = academicYearId
+    ? await db.nurseryBulletinComment.findUnique({
+      where: {
+        studentId_academicYearId_term: {
+          studentId,
+          academicYearId,
+          term: view.value,
+        },
+      },
+      select: { commentIndex: true },
+    })
+    : null;
+  const commentIndex = savedComment?.commentIndex || null;
+
   const photoUrl = loadPhotoDataUrl(student.documents || []);
   const verificationToken = createBulletinVerificationToken({
     studentId: student.id,
@@ -182,6 +197,8 @@ export async function buildNurseryBulletinReport(db, {
       gradeScale: NURSERY_GRADE_LABELS,
     },
     domains,
+    comment: nurseryCommentText(commentIndex),
+    commentIndex,
     summary: null,
     rank: null,
     meta,

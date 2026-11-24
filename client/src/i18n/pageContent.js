@@ -642,6 +642,10 @@ export const pageEn = {
       proclamationHint: 'Two sheets use the same period: RDC without English and Kinyarwanda, and Rwanda with both. PDF and Excel include both.',
       classBulletins: 'All bulletins',
       classBulletinsHint: 'One PDF with a bulletin for every student in this class',
+      nurseryComment: 'Teacher comment',
+      nurseryCommentEmpty: 'Choose a comment',
+      nurseryCommentHint: 'Pick one sentence for this child and this period. It prints on the nursery bulletin.',
+      commentSaved: 'Comment saved.',
     },
     attendance: {
       title: 'Attendance',
@@ -2377,6 +2381,10 @@ export const pageFr = {
       proclamationHint: 'Deux fiches pour la même période : RDC sans English et Kinyarwanda, et Rwanda avec les deux. Le PDF et Excel contiennent les deux.',
       classBulletins: 'Tous les bulletins',
       classBulletinsHint: 'Un seul PDF avec le bulletin de chaque élève de la classe',
+      nurseryComment: 'Commentaire de l’enseignante',
+      nurseryCommentEmpty: 'Choisir un commentaire',
+      nurseryCommentHint: 'Choisissez une phrase pour cet enfant et cette période. Elle s’imprime sur le bulletin de maternelle.',
+      commentSaved: 'Commentaire enregistré.',
     },
     attendance: {
       title: 'Présences',
