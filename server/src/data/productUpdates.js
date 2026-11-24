@@ -5,6 +5,29 @@
  */
 export const PRODUCT_UPDATES = [
   {
+    id: 'nursery-bulletin-comments',
+    date: '2026-11-24',
+    roles: ['TEACHER', 'SECRETARY', 'HEAD_OF_STUDIES', 'HEAD_OF_DISCIPLINE'],
+    en: {
+      title: 'Nursery bulletin comments',
+      summary: 'Each nursery child has one saved teacher comment for the period, chosen from 11 sentences.',
+      points: [
+        'On the bulletin, choose the child and the trimester, then pick comment 1 to 11. It is saved at once.',
+        'That sentence prints under Commentaire de l’enseignante, on the sheet and in the PDF.',
+        'On Marks, choose one child to use the same list. The A, B, C, D marks do not choose the sentence.',
+      ],
+    },
+    fr: {
+      title: 'Commentaires du bulletin de maternelle',
+      summary: 'Chaque enfant de maternelle a un commentaire enregistré pour la période, choisi parmi 11 phrases.',
+      points: [
+        'Sur le bulletin, choisissez l’enfant et le trimestre, puis le commentaire 1 à 11. Il est enregistré tout de suite.',
+        'Cette phrase s’imprime sous Commentaire de l’enseignante, sur la feuille et dans le PDF.',
+        'Dans les notes, choisissez un enfant pour la même liste. Les notes A, B, C, D ne choisissent pas la phrase.',
+      ],
+    },
+  },
+  {
     id: 'updates-badge',
     date: '2026-11-23',
     roles: ['SECRETARY', 'HEAD_OF_STUDIES', 'HEAD_OF_DISCIPLINE', 'TEACHER', 'PARENT', 'STUDENT', 'ACCOUNTANT', 'LIBRARIAN', 'ACTIVITIES_MANAGER', 'INVENTORY_MANAGER'],
