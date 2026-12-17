@@ -2,7 +2,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, School, Users, GraduationCap, BookOpen, BookMarked, Award,
   ClipboardCheck, Wallet, Shield, LogOut, ChevronRight, Scale, PanelLeftClose, PanelLeftOpen,
-  Library, Clock, FileText, Sparkles, Bus, MessageSquare, ClipboardList, Video, Calendar, BarChart3,   Globe, CreditCard, Bot, FlaskConical, Megaphone, Package,
+  Library, Clock, FileText, Sparkles, Bus, MessageSquare, ClipboardList, Video, Calendar, CalendarRange, BarChart3,   Globe, CreditCard, Bot, FlaskConical, Megaphone, Package,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
@@ -37,6 +37,7 @@ const iconMap = {
   School,
   Shield,
   Calendar,
+  CalendarRange,
   Library,
   Clock,
   FileText,

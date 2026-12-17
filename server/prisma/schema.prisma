@@ -45,6 +45,10 @@ model Campus {
   aiConversations AiConversation[]
   feeStructures  FeeStructure[]
   scienceQuizzes ScienceQuiz[]
+  quizAssignments QuizAssignment[]
+  quizAttempts QuizAttempt[]
+  schoolOffDays SchoolOffDay[]
+  attendanceMonthCloses AttendanceMonthClose[]
   rolePermissions RolePermission[]
   permissionAudits PermissionAudit[]
   stockCategories StockCategory[]
@@ -87,6 +91,10 @@ model AcademicYear {
   midtermWindows MidtermWindow[]
   feeStructures  FeeStructure[]
   nurseryBulletinComments NurseryBulletinComment[]
+  schoolOffDays SchoolOffDay[]
+  attendanceMonthCloses AttendanceMonthClose[]
+  quizAssignments QuizAssignment[]
+  quizAttempts QuizAttempt[]
   /// Frais de confirmation for returning students in this year (RWF).
   confirmationFeeAmount   Float?
   confirmationFeeDueDate  DateTime?
@@ -484,6 +492,7 @@ model Class {
   communicationBroadcasts CommunicationBroadcast[]
   feeStructures  FeeStructure[]
   nurseryBulletinComments NurseryBulletinComment[]
+  quizAssignments QuizAssignment[]
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 
@@ -528,6 +537,7 @@ model Student {
   homeworkSubmissions    HomeworkSubmission[]
   eLearningExerciseSubmissions ELearningExerciseSubmission[]
   aiConversations AiConversation[]
+  quizAttempts QuizAttempt[]
 
   // Legal representatives
   fatherName           String?
@@ -683,6 +693,36 @@ model NurseryBulletinComment {
 
   @@unique([studentId, academicYearId, term])
   @@index([classId, academicYearId, term])
+}
+
+/// A weekday that is not a school day (holiday or break) for one campus and year.
+model SchoolOffDay {
+  id             String       @id @default(uuid())
+  campusId       String
+  campus         Campus       @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  academicYearId String
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  date           DateTime     @db.Date
+  reason         String
+  createdAt      DateTime     @default(now())
+
+  @@unique([campusId, academicYearId, date])
+}
+
+/// Monthly attendance close: observation and lock once every call is saved.
+model AttendanceMonthClose {
+  id             String       @id @default(uuid())
+  campusId       String
+  campus         Campus       @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  academicYearId String
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  monthKey       String
+  observation    String?      @db.Text
+  closedAt       DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([campusId, academicYearId, monthKey])
 }
 
 /// Primary-only midterm cutoff managed by school managers/admins
@@ -1660,6 +1700,62 @@ model AiConversation {
   updatedAt      DateTime    @updatedAt
 
   @@index([studentId, campusId, updatedAt])
+}
+
+model QuizAssignment {
+  id             String       @id @default(uuid())
+  campusId       String
+  campus         Campus       @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  academicYearId String
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  classId        String
+  class          Class        @relation(fields: [classId], references: [id], onDelete: Cascade)
+  title          String
+  subject        String
+  level          String
+  mode           String
+  cotation       String       @default("none")
+  maxScore       Int          @default(20)
+  duration       Int          @default(15)
+  lang           String       @default("auto")
+  rate           Float        @default(0.9)
+  volume         Float        @default(1)
+  deadline       DateTime?    @db.Date
+  message        String?
+  questions      Json
+  createdAt      DateTime     @default(now())
+  attempts       QuizAttempt[]
+
+  @@index([campusId, academicYearId, classId])
+}
+
+model QuizAttempt {
+  id             String          @id @default(uuid())
+  campusId       String
+  campus         Campus          @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  academicYearId String
+  academicYear   AcademicYear    @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  classId        String
+  studentId      String
+  student        Student         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  assignmentId   String?
+  assignment     QuizAssignment? @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
+  subject        String
+  level          String
+  mode           String
+  cotation       String          @default("none")
+  score          Float
+  maxScore       Int
+  total          Int
+  correct        Int
+  wrong          Int
+  unanswered     Int
+  seconds        Int             @default(0)
+  picks          Json
+  createdAt      DateTime        @default(now())
+
+  @@index([studentId, assignmentId])
+  @@index([campusId, academicYearId, classId])
 }
 
 model ScienceQuiz {

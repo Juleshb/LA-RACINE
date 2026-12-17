@@ -16,6 +16,7 @@ import Marks from './pages/Marks';
 import Midterms from './pages/Midterms';
 import BulletinReport from './pages/BulletinReport';
 import Attendance from './pages/Attendance';
+import PresenceReport from './pages/PresenceReport';
 import Fees from './pages/Fees';
 import FinanceDesk from './pages/FinanceDesk';
 import TuitionLedger from './pages/TuitionLedger';
@@ -129,6 +130,7 @@ export default function App() {
             <Route path="midterms" element={<RequirePermission permission={PERMISSIONS.MARKS}><Midterms /></RequirePermission>} />
             <Route path="bulletin-report" element={<RequirePermission permission={PERMISSIONS.MARKS} denyRoles={['TEACHER']}><BulletinReport /></RequirePermission>} />
             <Route path="attendance" element={<RequirePermission permission={PERMISSIONS.ATTENDANCE}><Attendance /></RequirePermission>} />
+            <Route path="presence-report" element={<RequirePermission permission={PERMISSIONS.ATTENDANCE} denyRoles={['PARENT', 'STUDENT']}><PresenceReport /></RequirePermission>} />
             <Route path="fees" element={<RequirePermission permission={PERMISSIONS.FEES}><Fees /></RequirePermission>} />
             <Route path="finance" element={<RequirePermission permission={PERMISSIONS.FEES}><FinanceDesk /></RequirePermission>} />
             <Route path="tuition-ledger" element={<RequirePermission permission={PERMISSIONS.FEES}><TuitionLedger /></RequirePermission>} />

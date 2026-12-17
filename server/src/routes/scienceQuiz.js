@@ -1,11 +1,13 @@
 import { Router } from 'express';
 import prisma from '../lib/prisma.js';
 import { authorizePermission, PERMISSIONS } from '../config/permissions.js';
+import scienceQuizPlay from './scienceQuizPlay.js';
 
 const router = Router();
 const LEVELS = ['easy', 'medium', 'hard', 'impossible'];
 
 router.use(authorizePermission(PERMISSIONS.E_LEARNING));
+router.use('/play', scienceQuizPlay);
 
 function canManage(role) {
   return !['STUDENT', 'PARENT'].includes(role);

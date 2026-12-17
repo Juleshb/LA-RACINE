@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ScienceQuizDesk from '../components/quiz/ScienceQuizDesk';
+import PrimaryQuiz from '../components/quiz/PrimaryQuiz';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../context/LanguageContext';
@@ -120,6 +121,7 @@ export default function ScienceQuiz() {
   const { t, language } = useTranslation();
   const canManage = Boolean(user && !['STUDENT', 'PARENT'].includes(user.role));
   const [managing, setManaging] = useState(false);
+  const [scienceHome, setScienceHome] = useState(false);
   const [schoolQuizzes, setSchoolQuizzes] = useState([]);
   const [customQuiz, setCustomQuiz] = useState(null);
   const [playError, setPlayError] = useState('');
@@ -355,11 +357,21 @@ export default function ScienceQuiz() {
         />
       )}
 
-      {!level && !managing && (
+      {!level && !managing && !scienceHome && (
+        <PrimaryQuiz
+          campusId={campusId}
+          canManage={canManage}
+          onManage={() => setManaging(true)}
+          onScience={() => setScienceHome(true)}
+        />
+      )}
+
+      {!level && !managing && scienceHome && (
         <section className="lq-screen">
           <div className="lq-screen-top">
             <h1>{t('scienceQuiz.title')}</h1>
             <div className="lq-tools">
+              <button type="button" className="lq-ghost" onClick={() => setScienceHome(false)}>{t('ui.back')}</button>
               <Link className="lq-ghost" to={`/campus/${campusId}`}>{t('common.backHome')}</Link>
               {canManage && (
                 <button type="button" className="lq-ghost" onClick={() => { playClick(); setManaging(true); }}>

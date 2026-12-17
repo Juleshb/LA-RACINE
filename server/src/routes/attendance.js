@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import prisma from '../lib/prisma.js';
-import { studentScopeWhere, classScopeWhere, resolveClassIdFilter } from '../lib/scope.js';
 import { authorizePermission, PERMISSIONS } from '../config/permissions.js';
+import { studentScopeWhere, classScopeWhere, resolveClassIdFilter } from '../lib/scope.js';
+import { buildPresenceReport, parseIsoDate, todayIso } from '../lib/presenceReport.js';
 
 const router = Router();
 const SCHOOL_TZ = 'Africa/Kigali';
@@ -207,6 +208,182 @@ router.get('/stats', async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
+  }
+});
+
+function staffOnly(req, res) {
+  if (['PARENT', 'STUDENT'].includes(req.user.role)) {
+    res.status(403).json({ error: 'You cannot view the presence report' });
+    return false;
+  }
+  return true;
+}
+
+function canEditCalendar(req) {
+  return !['PARENT', 'STUDENT', 'TEACHER'].includes(req.user.role);
+}
+
+async function loadPresence(req, { classId, month } = {}) {
+  if (!req.academicYearId) {
+    const error = new Error('Academic year is required');
+    error.status = 400;
+    throw error;
+  }
+  const year = await prisma.academicYear.findUnique({ where: { id: req.academicYearId } });
+  if (!year) {
+    const error = new Error('Academic year not found');
+    error.status = 404;
+    throw error;
+  }
+  const today = todayIso();
+  const start = parseIsoDate(year.startDate.toISOString().slice(0, 10));
+  const [classes, offDays, closes] = await Promise.all([
+    prisma.class.findMany({
+      where: await classScopeWhere(req),
+      orderBy: [{ grade: 'asc' }, { name: 'asc' }],
+      include: {
+        students: {
+          where: {
+            campusId: req.campusId,
+            academicYearId: req.academicYearId,
+            registrationStatus: 'APPROVED',
+          },
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            postName: true,
+            registrationDate: true,
+            attendance: {
+              where: { date: { gte: start, lte: parseIsoDate(today) } },
+              select: { date: true, status: true },
+            },
+          },
+        },
+      },
+    }),
+    prisma.schoolOffDay.findMany({
+      where: { campusId: req.campusId, academicYearId: req.academicYearId },
+      orderBy: { date: 'asc' },
+    }),
+    prisma.attendanceMonthClose.findMany({
+      where: { campusId: req.campusId, academicYearId: req.academicYearId },
+    }),
+  ]);
+  return {
+    yearName: year.name,
+    ...buildPresenceReport({
+      classes,
+      yearStart: year.startDate,
+      yearEnd: year.endDate,
+      today,
+      offDays,
+      closes,
+      classId,
+      month,
+    }),
+  };
+}
+
+router.get('/presence', async (req, res) => {
+  try {
+    if (!staffOnly(req, res)) return;
+    const report = await loadPresence(req, {
+      classId: req.query.classId ? String(req.query.classId) : undefined,
+      month: req.query.month ? String(req.query.month) : undefined,
+    });
+    res.json(report);
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message });
+  }
+});
+
+router.post('/presence/off-days', async (req, res) => {
+  try {
+    if (!staffOnly(req, res)) return;
+    if (!canEditCalendar(req)) return res.status(403).json({ error: 'You cannot change the school calendar' });
+    if (!req.academicYearId) return res.status(400).json({ error: 'Academic year is required' });
+    const date = parseIsoDate(req.body?.date);
+    if (!date) return res.status(400).json({ error: 'Date is not valid' });
+    const day = date.getUTCDay();
+    if (day === 0 || day === 6) return res.status(400).json({ error: 'A weekend is already not a school day' });
+    const reason = String(req.body?.reason || '').trim() || 'Jour non scolaire';
+    const saved = await prisma.schoolOffDay.upsert({
+      where: {
+        campusId_academicYearId_date: {
+          campusId: req.campusId,
+          academicYearId: req.academicYearId,
+          date,
+        },
+      },
+      create: { campusId: req.campusId, academicYearId: req.academicYearId, date, reason },
+      update: { reason },
+    });
+    res.json({ date: saved.date.toISOString().slice(0, 10), reason: saved.reason });
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message });
+  }
+});
+
+router.delete('/presence/off-days/:date', async (req, res) => {
+  try {
+    if (!staffOnly(req, res)) return;
+    if (!canEditCalendar(req)) return res.status(403).json({ error: 'You cannot change the school calendar' });
+    const date = parseIsoDate(req.params.date);
+    if (!date || !req.academicYearId) return res.status(400).json({ error: 'Date is not valid' });
+    await prisma.schoolOffDay.deleteMany({
+      where: { campusId: req.campusId, academicYearId: req.academicYearId, date },
+    });
+    res.json({ ok: true });
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message });
+  }
+});
+
+router.put('/presence/months/:monthKey', async (req, res) => {
+  try {
+    if (!staffOnly(req, res)) return;
+    if (!canEditCalendar(req)) return res.status(403).json({ error: 'You cannot close this month' });
+    if (!req.academicYearId) return res.status(400).json({ error: 'Academic year is required' });
+    const monthKey = String(req.params.monthKey || '');
+    if (!/^\d{4}-\d{2}$/.test(monthKey)) return res.status(400).json({ error: 'Month is not valid' });
+    const closed = Boolean(req.body?.closed);
+    const observation = String(req.body?.observation || '').trim();
+    if (closed) {
+      const report = await loadPresence(req);
+      if (monthKey > report.currentMonthKey) {
+        return res.status(400).json({ error: 'This month is not finished' });
+      }
+      const missing = report.summaries.some((row) => row.monthKey === monthKey && row.missingDates.length);
+      if (missing) return res.status(400).json({ error: 'Some class calls are still missing' });
+    }
+    const saved = await prisma.attendanceMonthClose.upsert({
+      where: {
+        campusId_academicYearId_monthKey: {
+          campusId: req.campusId,
+          academicYearId: req.academicYearId,
+          monthKey,
+        },
+      },
+      create: {
+        campusId: req.campusId,
+        academicYearId: req.academicYearId,
+        monthKey,
+        observation,
+        closedAt: closed ? new Date() : null,
+      },
+      update: {
+        observation,
+        closedAt: closed ? new Date() : null,
+      },
+    });
+    res.json({
+      monthKey: saved.monthKey,
+      observation: saved.observation || '',
+      closed: Boolean(saved.closedAt),
+    });
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 

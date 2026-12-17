@@ -1,5 +1,6 @@
 import { resolveBulletinConfig } from '../config/bulletinPresets.js';
 import { groupCompetenceSubjects, ensureNurseryCurriculum } from './curriculum.js';
+import { presentNurserySubjects } from '../config/curriculum/nurseryTemplates.js';
 import { loadPhotoDataUrl } from './studentRegistration.js';
 import { createBulletinVerificationToken, buildVerifyUrl } from './bulletinVerification.js';
 import {
@@ -113,7 +114,7 @@ export async function buildNurseryBulletinReport(db, {
     return scoreToLetter(mark?.score) || null;
   };
 
-  const grouped = groupCompetenceSubjects(cls.subjects);
+  const grouped = groupCompetenceSubjects(presentNurserySubjects(cls.subjects, view.value));
   const domains = grouped.map((domain) => ({
     category: domain.category,
     categoryOrder: domain.categoryOrder,

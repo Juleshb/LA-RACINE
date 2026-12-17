@@ -32,6 +32,7 @@ import {
   NURSERY_GRADE_LABELS,
 } from '../lib/nurseryGrade.js';
 import { groupCompetenceSubjects, ensureNurseryCurriculum } from '../lib/curriculum.js';
+import { nurserySkillName, presentNurserySubjects } from '../config/curriculum/nurseryTemplates.js';
 import { nurseryCommentText } from '../config/nurseryComments.js';
 
 const router = Router();
@@ -742,7 +743,7 @@ router.get('/recorded', async (req, res) => {
             classId: group.classId,
             className: cls?.name || '—',
             subjectId: group.subjectId,
-            subjectName: subject?.name || 'Competence',
+            subjectName: nurserySkillName(subject?.code, group.term) || subject?.name || 'Competence',
             subjectCode: subject?.code || 'COMP',
             category: 'Nursery',
             term: group.term,
@@ -943,7 +944,8 @@ router.get('/competence', async (req, res) => {
       commentIndex: commentByStudent.get(st.id) || null,
     }));
 
-    const domains = groupCompetenceSubjects(competenceSubjects)
+    const visibleSubjects = presentNurserySubjects(competenceSubjects, termValue);
+    const domains = groupCompetenceSubjects(visibleSubjects)
       .map((domain) => ({
         category: domain.category,
         categoryOrder: domain.categoryOrder,
@@ -973,7 +975,7 @@ router.get('/competence', async (req, res) => {
       gradeLabels: NURSERY_GRADE_LABELS,
       students: studentsWithComments,
       domains,
-      skillCount: competenceSubjects.length,
+      skillCount: visibleSubjects.length,
     });
   } catch (error) {
     res.status(error.status || 500).json({ error: error.message });

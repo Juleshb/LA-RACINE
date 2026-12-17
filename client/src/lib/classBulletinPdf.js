@@ -61,7 +61,11 @@ export async function downloadClassBulletinsPdf(reports, filename, onProgress) {
       const element = host.querySelector('.bulletin-scolaire-sheet, .nursery-bulletin-sheet');
       if (!element) throw new Error('Bulletin could not be drawn');
       const canvas = await captureBulletinCanvas(element);
-      addBulletinPage(pdf, canvas, { first: index === 0, isAnnual: Boolean(report.annual) });
+      addBulletinPage(pdf, canvas, {
+        first: index === 0,
+        isAnnual: Boolean(report.annual),
+        nursery: element.classList.contains('nursery-bulletin-sheet'),
+      });
       onProgress?.({ done: index + 1, total: ready.length });
     }
   } finally {

@@ -209,6 +209,200 @@ export const NURSERY_TEMPLATE_BY_GRADE = {
   N3: N3_COMPETENCE_DOMAINS,
 };
 
+/**
+ * Term bulletins rename or drop some skills. `false` means that skill is not
+ * on that trimester's sheet. Annuel and Trimestre 3 keep the template name.
+ */
+const NURSERY_TERM_SKILLS = {
+  // Petite Section
+  'N1-D1-S1-I05': { 'Trimestre 1': false },
+  'N1-D1-S2-I02': { 'Trimestre 1': false },
+  'N1-D1-S2-I05': {
+    'Trimestre 1': 'Tracer des lignes verticales, des ronds, des points',
+    'Trimestre 2': 'Tracer des lignes horizontales, des vagues',
+  },
+  'N1-D2-S1-I01': {
+    'Trimestre 1': 'Constituer et dénombrer une collection de 1,2 objets',
+    'Trimestre 2': 'Constituer et dénombrer une collection de 3,4 objets',
+  },
+  'N1-D2-S1-I02': {
+    'Trimestre 1': "Savoir la comptine des nombres de 0 jusqu'à 6",
+    'Trimestre 2': "Savoir la comptine des nombres de 0 jusqu'à 10",
+  },
+  'N1-D2-S1-I03': {
+    'Trimestre 1': "Lire et reconnaître les nombres de 0 jusqu'à 2, sur les doigts, sur le dé",
+    'Trimestre 2': "Lire et reconnaître les nombres de 3 jusqu'à 6, sur les doigts, sur le dé",
+  },
+  'N1-D2-S1-I04': {
+    'Trimestre 1': 'Nommer et reconnaître le carré et le cercle',
+    'Trimestre 2': 'Nommer et reconnaître le triangle et le rectangle',
+  },
+  'N1-D2-S1-I05': {
+    'Trimestre 1': 'Ecrire le chiffre 1',
+    'Trimestre 2': 'Ecrire le chiffre 2, 3',
+  },
+  'N1-D2-S1-I07': { 'Trimestre 1': false },
+  'N1-D3-S1-I04': {
+    'Trimestre 1': 'Utiliser le vocabulaire spatial simple (En haut/ En bas)',
+    'Trimestre 2': 'Utiliser le vocabulaire spatial simple (Devant/Derrière)',
+  },
+  'N1-D3-S2-I01': {
+    'Trimestre 1': 'Nommer les différentes parties du corps humain',
+    'Trimestre 2': "Nommer les différentes parties d'un animal",
+  },
+  'N1-D3-S2-I02': { 'Trimestre 1': false },
+  'N1-D3-S2-I03': {
+    'Trimestre 1': 'Manipuler, nommer différentes matières (le papier, la pierre, le sable, le carton…)',
+    'Trimestre 2': 'Manipuler, nommer différentes matières (exprimer la qualité des matières (mou, lisse, rugueux…)',
+  },
+  'N1-D4-S1-I02': {
+    'Trimestre 1': 'Savoir décorer une page avec différents graphismes et couleurs, dessiner un bonhomme, une maison',
+    'Trimestre 2': 'Savoir décorer une page avec différents graphismes et couleurs, dessiner un arbre…',
+  },
+  'N1-D4-S2-I02': { 'Trimestre 1': false },
+  'N1-D5-S1-I02': {
+    'Trimestre 1': 'Sauter, lancer, courir',
+    'Trimestre 2': 'Glisser, ramper, faire rouler',
+  },
+
+  // Moyenne Section
+  'N2-D1-S1-I06': {
+    'Trimestre 1': 'Reconnaître toutes les voyelles et les consonnes',
+    'Trimestre 2': 'Reconnaître toutes les voyelles et les consonnes, les localiser en début ou fin de mot',
+  },
+  'N2-D1-S1-I07': { 'Trimestre 1': false },
+  'N2-D2-S1-I01': {
+    'Trimestre 1': 'Constituer et dénombrer une collection de 1 à 6 objets',
+    'Trimestre 2': 'Constituer et dénombrer une collection de 10 objets',
+  },
+  'N2-D2-S1-I02': {
+    'Trimestre 1': "Savoir la comptine des nombres jusqu'à 10",
+    'Trimestre 2': "Savoir la comptine des nombres jusqu'à 20",
+  },
+  'N2-D2-S1-I03': {
+    'Trimestre 1': "Lire et reconnaître les nombres jusqu'à 7, sur les doigts, sur le dé",
+    'Trimestre 2': "Lire et reconnaître les nombres jusqu'à 10, sur les doigts, sur le dé",
+  },
+  'N2-D2-S1-I05': { 'Trimestre 1': false },
+  'N2-D3-S2-I02': { 'Trimestre 1': false },
+  'N2-D4-S2-I02': { 'Trimestre 1': false },
+  'N2-D7-S1-I02': {
+    'Trimestre 1': 'Can identify and name letters of the alphabet',
+    'Trimestre 2': 'Can identify and name letters of the alphabet',
+  },
+  'N2-D7-S2-I01': {
+    'Trimestre 1': 'Reading two and three letter words',
+    'Trimestre 2': 'Reading two and three letter words',
+  },
+  'N2-D7-S2-I02': {
+    'Trimestre 1': 'Recognize letters of the alphabet',
+    'Trimestre 2': 'Recognize letters of the alphabet',
+  },
+  'N2-D7-S2-I03': {
+    'Trimestre 1': 'Tries to spell words correctly',
+    'Trimestre 2': 'Tries to spell words correctly',
+  },
+
+  // Grande Section
+  'N3-D1-S1-I05': {
+    'Trimestre 1': 'Reconnaître quelques sons, toutes les voyelles et les consonnes, les localiser en début ou fin de mot',
+    'Trimestre 2': 'Reconnaître quelques sons, toutes les voyelles et les consonnes, les localiser en début ou fin de mot',
+  },
+  'N3-D2-S1-I01': {
+    'Trimestre 2': 'Constituer et dénombrer une collection de 1 à 30 objets',
+  },
+  'N3-D2-S1-I02': {
+    'Trimestre 1': 'Addition 1 à 10',
+    'Trimestre 2': 'Addition 1 à 15',
+  },
+  'N3-D2-S1-I03': { 'Trimestre 1': false, 'Trimestre 2': 'Soustraction 1 à 10' },
+  'N3-D2-S1-I04': {
+    'Trimestre 1': "Savoir la comptine des nombres jusqu'à 25",
+    'Trimestre 2': "Savoir la comptine des nombres jusqu'à 35",
+  },
+  'N3-D2-S1-I05': {
+    'Trimestre 1': "Lire et reconnaître les nombres jusqu'à 20, sur les doigts",
+    'Trimestre 2': "Lire et reconnaître les nombres jusqu'à 35, sur les doigts, sur le dé",
+  },
+  'N3-D2-S1-I06': {
+    'Trimestre 2': "Ecrire les nombres jusqu'à 25",
+  },
+  'N3-D2-S1-I07': {
+    'Trimestre 1': 'Comparer des collections d\'objets en utilisant les expressions: plus que, moins que',
+    'Trimestre 2': 'Comparer des collections d\'objets en utilisant les expressions: plus que, moins que',
+  },
+  'N3-D3-S2-I01': {
+    'Trimestre 1': 'Nommer les différentes parties du corps humain et donner quelques informations sur leur vie',
+    'Trimestre 2': 'Nommer les différentes parties du corps humain et donner quelques informations sur leur vie',
+  },
+  'N3-D3-S2-I02': {
+    'Trimestre 1': 'Utiliser les ciseaux',
+    'Trimestre 2': 'Utiliser les ciseaux',
+  },
+  'N3-D3-S2-I03': {
+    'Trimestre 1': 'Manipuler, nommer différentes matières (le papier, la pierre, le sable, le carton…), exprimer la qualité des matières',
+    'Trimestre 2': 'Manipuler, nommer différentes matières (le papier, la pierre, le sable, le carton…), exprimer la qualité des matières',
+  },
+  'N3-D3-S3-I01': { 'Trimestre 1': false },
+  'N3-D4-S2-I02': {
+    'Trimestre 1': false,
+    'Trimestre 2': 'Explorer des instruments différents, des temps différents (lent, rapide)',
+  },
+  'N3-D4-S2-I03': {
+    'Trimestre 1': 'Ecouter une musique et exprimer sa joie',
+  },
+  'N3-D5-S1-I02': {
+    'Trimestre 1': 'Sauter, courir, glisser, ramper',
+    'Trimestre 2': 'Sauter, courir, glisser, ramper',
+  },
+  'N3-D7-S1-I02': {
+    'Trimestre 1': 'Can identify and name letters of the alphabet',
+    'Trimestre 2': 'Can identify and name letters of the alphabet',
+  },
+  'N3-D7-S1-I03': {
+    'Trimestre 1': 'Recites some common nursery rhymes and songs',
+    'Trimestre 2': 'Recites some common nursery rhymes and songs',
+  },
+  'N3-D7-S2-I01': {
+    'Trimestre 1': 'Reading two and three letter words',
+    'Trimestre 2': 'Reading two and three letter words',
+  },
+  'N3-D7-S2-I02': {
+    'Trimestre 1': 'Recognize letters of the alphabet',
+    'Trimestre 2': 'Recognize letters of the alphabet',
+  },
+  'N3-D7-S2-I03': {
+    'Trimestre 1': 'Tries to spell words correctly',
+    'Trimestre 2': 'Tries to spell words correctly',
+  },
+};
+
+function isNurseryTermSheet(term) {
+  return term === 'Trimestre 1' || term === 'Trimestre 2';
+}
+
+export function nurserySkillName(code, term) {
+  if (!isNurseryTermSheet(term)) return null;
+  const value = NURSERY_TERM_SKILLS[code]?.[term];
+  return typeof value === 'string' ? value : null;
+}
+
+/** Rename or hide nursery skills for a trimester sheet. Annual names stay on the subject. */
+export function presentNurserySubjects(subjects, term) {
+  if (!isNurseryTermSheet(term)) return subjects;
+  const shown = [];
+  for (const subject of subjects) {
+    const value = NURSERY_TERM_SKILLS[subject.code]?.[term];
+    if (value === false) continue;
+    if (typeof value === 'string' && value !== subject.name) {
+      shown.push({ ...subject, name: value });
+    } else {
+      shown.push(subject);
+    }
+  }
+  return shown;
+}
+
 export function getNurseryCompetenceDomains(grade) {
   const key = String(grade || '').trim().toUpperCase();
   return NURSERY_TEMPLATE_BY_GRADE[key] || null;

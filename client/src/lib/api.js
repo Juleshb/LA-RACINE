@@ -435,6 +435,16 @@ export const api = {
   saveAttendance: (data) => request('/attendance/bulk', { method: 'POST', body: JSON.stringify(data) }),
   getAttendanceReport: (date) => request(`/attendance/report?date=${encodeURIComponent(date)}`),
   getAttendanceStats: () => request('/attendance/stats'),
+  getPresenceReport: (params = {}) => {
+    const query = new URLSearchParams();
+    if (params.classId) query.set('classId', params.classId);
+    if (params.month) query.set('month', params.month);
+    const text = query.toString();
+    return request(`/attendance/presence${text ? `?${text}` : ''}`);
+  },
+  saveOffDay: (data) => request('/attendance/presence/off-days', { method: 'POST', body: JSON.stringify(data) }),
+  deleteOffDay: (date) => request(`/attendance/presence/off-days/${encodeURIComponent(date)}`, { method: 'DELETE' }),
+  savePresenceMonth: (monthKey, data) => request(`/attendance/presence/months/${monthKey}`, { method: 'PUT', body: JSON.stringify(data) }),
 
   getFees: () => request('/fees'),
   getFee: (id) => request(`/fees/${id}`),
@@ -483,6 +493,18 @@ export const api = {
   createScienceQuiz: (data) => request('/science-quizzes', { method: 'POST', body: JSON.stringify(data) }),
   updateScienceQuiz: (id, data) => request(`/science-quizzes/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteScienceQuiz: (id) => request(`/science-quizzes/${id}`, { method: 'DELETE' }),
+  getQuizClasses: () => request('/science-quizzes/play/classes'),
+  getQuizMe: () => request('/science-quizzes/play/me'),
+  getQuizStudents: (classId) => request(`/science-quizzes/play/students?classId=${encodeURIComponent(classId)}`),
+  getQuizAssignments: (classId, studentId) => {
+    const query = new URLSearchParams({ classId });
+    if (studentId) query.set('studentId', studentId);
+    return request(`/science-quizzes/play/assignments?${query}`);
+  },
+  saveQuizAssignment: (data) => request('/science-quizzes/play/assignments', { method: 'POST', body: JSON.stringify(data) }),
+  deleteQuizAssignment: (id) => request(`/science-quizzes/play/assignments/${id}`, { method: 'DELETE' }),
+  checkQuizAnswer: (data) => request('/science-quizzes/play/check', { method: 'POST', body: JSON.stringify(data) }),
+  saveQuizResult: (data) => request('/science-quizzes/play/results', { method: 'POST', body: JSON.stringify(data) }),
 
   getELibraryItems: () => request('/e-library'),
   getELibraryItem: (id) => request(`/e-library/${id}`),
