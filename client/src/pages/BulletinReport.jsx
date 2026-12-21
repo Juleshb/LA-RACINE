@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo, useRef } from 'react';
 import {
-  Download, Printer, ChevronLeft, ChevronRight, Users, Calendar, GraduationCap, Loader2, FileSpreadsheet,
+  Download, Printer, ChevronLeft, ChevronRight, Users, Calendar, GraduationCap, Loader2, FileSpreadsheet, Mail,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
@@ -19,6 +19,9 @@ import { usesCompetenceBulletin } from '../lib/grades';
 import StudentSelect from '../components/StudentSelect';
 import { studentFullName } from '../lib/studentName';
 import { NURSERY_BULLETIN_COMMENTS } from '../lib/nurseryComments';
+import BulletinParentEmailModal from '../components/bulletin/BulletinParentEmailModal';
+
+const BULLETIN_EMAIL_ROLES = ['SCHOOL_MANAGER', 'SCHOOL_ADMIN', 'HEAD_OF_STUDIES'];
 
 const PRIMARY_BULLETIN_TERM_OPTIONS = [
   { value: 'Trimestre 1', label: '1er Trimestre' },
@@ -57,6 +60,9 @@ export default function BulletinReport() {
   const [error, setError] = useState('');
   const [commentSaving, setCommentSaving] = useState(false);
   const [commentNote, setCommentNote] = useState('');
+  const [emailOpen, setEmailOpen] = useState(false);
+  const [emailNote, setEmailNote] = useState('');
+  const canEmailParents = BULLETIN_EMAIL_ROLES.includes(user?.role);
   const proclamationRef = useRef(null);
 
   const studentIndex = useMemo(
@@ -348,6 +354,17 @@ export default function BulletinReport() {
                 {isTeacher ? t('pages.bulletin.enterMarks') : t('pages.bulletin.recordMarks')}
               </Link>
             )}
+            {canEmailParents && (
+              <button
+                type="button"
+                onClick={() => { setEmailNote(''); setEmailOpen(true); }}
+                disabled={!classId}
+                className="btn-secondary flex items-center gap-2 disabled:opacity-50"
+              >
+                <Mail className="w-4 h-4" />
+                {t('pages.bulletin.emailParents')}
+              </button>
+            )}
             <button
               type="button"
               onClick={handlePrint}
@@ -525,6 +542,24 @@ export default function BulletinReport() {
 
       {error && (
         <div className="mb-6 p-4 rounded-xl bg-red-50 text-red-600 text-sm border border-red-100 print:hidden">{error}</div>
+      )}
+
+      {emailNote && (
+        <div className="mb-6 p-4 rounded-xl bg-emerald-50 text-emerald-800 text-sm border border-emerald-100 print:hidden">{emailNote}</div>
+      )}
+
+      {emailOpen && (
+        <BulletinParentEmailModal
+          classId={classId}
+          className={selectedClass?.name || ''}
+          studentId={studentId}
+          studentLabel={students.find((s) => s.id === studentId) ? studentFullName(students.find((s) => s.id === studentId)) : ''}
+          term={term}
+          termLabel={PRIMARY_BULLETIN_TERM_OPTIONS.find((o) => o.value === term)?.label || term}
+          periodScope={term === 'Annuel' ? 'full' : periodScope}
+          onClose={() => setEmailOpen(false)}
+          onResult={setEmailNote}
+        />
       )}
 
       {loading && (

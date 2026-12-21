@@ -5,6 +5,29 @@
  */
 export const PRODUCT_UPDATES = [
   {
+    id: 'bulletin-email-parents',
+    date: '2026-12-21',
+    roles: ['HEAD_OF_STUDIES'],
+    en: {
+      title: 'Send bulletins to parents',
+      summary: 'From the bulletin page, a trimester report or the annual report can be emailed to parents.',
+      points: [
+        'Choose the class and the trimester, or Bulletin annuel, then Send to parents.',
+        'Send one child or the whole class. The email has a link to download that bulletin as a PDF.',
+        'Nursery and primary both use this send. Period marks on Périodes stay a separate email.',
+      ],
+    },
+    fr: {
+      title: 'Envoyer les bulletins aux parents',
+      summary: 'Depuis la page bulletin, le bulletin d’un trimestre ou le bulletin annuel peut être envoyé aux parents.',
+      points: [
+        'Choisissez la classe et le trimestre, ou le bulletin annuel, puis Envoyer aux parents.',
+        'Envoyez un enfant ou toute la classe. L’email contient le lien pour télécharger ce bulletin en PDF.',
+        'La maternelle et le primaire utilisent cet envoi. Les notes de période sur Périodes restent un email séparé.',
+      ],
+    },
+  },
+  {
     id: 'nursery-bulletin-comments',
     date: '2026-11-24',
     roles: ['TEACHER', 'SECRETARY', 'HEAD_OF_STUDIES', 'HEAD_OF_DISCIPLINE'],

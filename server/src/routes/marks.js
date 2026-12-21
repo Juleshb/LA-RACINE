@@ -34,6 +34,11 @@ import {
 import { groupCompetenceSubjects, ensureNurseryCurriculum } from '../lib/curriculum.js';
 import { nurserySkillName, presentNurserySubjects } from '../config/curriculum/nurseryTemplates.js';
 import { nurseryCommentText } from '../config/nurseryComments.js';
+import {
+  BULLETIN_EMAIL_ROLES,
+  emailBulletinsToParents,
+  listBulletinParentContacts,
+} from '../lib/bulletinParentEmail.js';
 
 const router = Router();
 
@@ -233,6 +238,57 @@ router.get('/report', async (req, res) => {
     if (error.message === 'Class not found' || error.message === 'Student not found in this class') {
       return res.status(404).json({ error: error.message });
     }
+    res.status(error.status || 500).json({ error: error.message });
+  }
+});
+
+router.get('/bulletin-parent-contacts', async (req, res) => {
+  try {
+    if (!BULLETIN_EMAIL_ROLES.includes(req.user.role)) {
+      return res.status(403).json({ error: 'Seuls les responsables peuvent envoyer le bulletin aux parents' });
+    }
+    const classId = req.query.classId ? String(req.query.classId) : '';
+    if (!classId) return res.status(400).json({ error: 'classId is required' });
+    await resolveClassIdFilter(req, classId);
+    const result = await listBulletinParentContacts({
+      campusId: req.campusId,
+      academicYearId: req.academicYearId,
+      classId,
+    });
+    if (result.error) return res.status(result.status || 400).json({ error: result.error });
+    res.json(result);
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message });
+  }
+});
+
+router.post('/bulletin-email-parents', async (req, res) => {
+  try {
+    if (!BULLETIN_EMAIL_ROLES.includes(req.user.role)) {
+      return res.status(403).json({ error: 'Seuls les responsables peuvent envoyer le bulletin aux parents' });
+    }
+    const classId = req.body?.classId ? String(req.body.classId) : '';
+    const term = req.body?.term ? String(req.body.term) : '';
+    if (!classId || !term) {
+      return res.status(400).json({ error: 'classId and term are required' });
+    }
+    await resolveClassIdFilter(req, classId);
+    const studentId = req.body?.studentId ? String(req.body.studentId) : null;
+    const recipients = Array.isArray(req.body?.recipients) ? req.body.recipients : null;
+    const email = await emailBulletinsToParents({
+      campusId: req.campusId,
+      academicYearId: req.academicYearId,
+      classId,
+      term,
+      periodScope: req.body?.periodScope,
+      studentId,
+      recipients,
+    });
+    if (email.error && !email.sent) {
+      return res.status(400).json({ error: email.error, email });
+    }
+    res.json({ email });
+  } catch (error) {
     res.status(error.status || 500).json({ error: error.message });
   }
 });

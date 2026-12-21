@@ -408,6 +408,10 @@ export const api = {
     if (periodScope === 'period1' || periodScope === 'period2') params.set('periodScope', periodScope);
     return request(`/marks/report?${params}`);
   },
+  getBulletinParentContacts: (classId) =>
+    request(`/marks/bulletin-parent-contacts?classId=${encodeURIComponent(classId)}`),
+  emailBulletinParents: (data) =>
+    request('/marks/bulletin-email-parents', { method: 'POST', body: JSON.stringify(data) }),
   getClassProclamation: (classId, term, periodScope) => {
     const params = new URLSearchParams({ classId });
     if (term) params.set('term', term);
